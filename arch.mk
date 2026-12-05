@@ -708,18 +708,13 @@ sioyek: ## Install Sioyek (PDF Viewer for research papers)
 	echo "[sioyek]: Done"
 
 #============================================= Games ==============================================
-
-0ad: ## Install 0ad
-	$(INSTALL) 0ad
-
-luanti: ## Install luanti
-	$(INSTALL) luanti
-
-doom: ## Install Doom
-	$(PARUINSTALL) freedoom gzdoom
-
-board-games: ## Install Board Games
-	$(INSTALL) gnome-2048 bovo
+steam: ## Install Steam
+	@pacman-conf --repo-list | grep -Fxq multilib || { \
+		echo 'Enable [multilib] in /etc/pacman.conf and run sudo pacman -Syu before installing Steam.' >&2; \
+		exit 1; \
+	}
+	$(INSTALL) steam
+	$(INSTALL) --asdeps ntsync-autoload
 
 minecraft: ## Install Minecraft
 	$(FLATINSTALL) com.atlauncher.ATLauncher
@@ -732,6 +727,18 @@ osu: ## Install osu
 		$(INSTALL) pipewire-alsa && \
 		systemctl --user restart pipewire pipewire-pulse wireplumber; \
 	fi
+
+0ad: ## Install 0ad
+	$(INSTALL) 0ad
+
+luanti: ## Install luanti
+	$(INSTALL) luanti
+
+doom: ## Install Doom
+	$(PARUINSTALL) freedoom gzdoom
+
+board-games: ## Install Board Games
+	$(INSTALL) gnome-2048 bovo
 
 #==================================================================================================
 
@@ -863,6 +870,6 @@ install: ## Setup arch after new installation
 	quickemu vpn torrent ventoy caligula localsend android clamav lynis tailscale \
 	ollama llmfit opencode codex t3code handy \
 	anki pomodorolm syncthing obsidian blanket sioyek \
-	0ad luanti doom board-games minecraft osu \
+	steam minecraft osu 0ad luanti doom board-games \
 	file-manager image-viewer screenshot-tool screen-recorder pdf-viewer pdf-editor sysmon apps \
 	install
