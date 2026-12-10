@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -12,7 +13,7 @@ ColumnLayout {
     Text {
         Layout.alignment: Qt.AlignHCenter
         text: Qt.locale().standaloneMonthName(calendar.month)
-        color: "#cdd6f4"
+        color: Theme.foreground
         font.family: "Maple Mono NF"
         font.bold: true
     }
@@ -23,7 +24,7 @@ ColumnLayout {
             required property string shortName
             text: shortName
             horizontalAlignment: Text.AlignHCenter
-            color: "#a6adc8"
+            color: Theme.mutedForeground
             font.family: "Maple Mono NF"
         }
     }
@@ -40,12 +41,12 @@ ColumnLayout {
                                           && model.day === calendar.today.getDate()
                                           && model.month === calendar.month
             radius: 5
-            color: today ? "#7287fd" : "transparent"
+            color: today ? Theme.accent : "transparent"
 
             Text {
                 anchors.centerIn: parent
                 text: model.day
-                color: today ? "#11111b" : model.month === calendar.month ? "#cdd6f4" : "#6c7086"
+                color: today ? Theme.background : model.month === calendar.month ? Theme.foreground : Theme.dimForeground
                 font.family: "Maple Mono NF"
             }
         }

@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 import Quickshell
 
 Rectangle {
@@ -15,12 +16,12 @@ Rectangle {
     implicitWidth: contentWidth + 2 * padding
     implicitHeight: 24
     radius: height / 2
-    color: "#1e1e2e"
+    color: Theme.surface
 
     Text {
         id: label
         anchors.centerIn: parent
-        color: "#cdd6f4"
+        color: Theme.foreground
         font.family: "Maple Mono NF"
         font.pixelSize: 13
         font.letterSpacing: 0.2
@@ -73,8 +74,8 @@ Rectangle {
             anchors.leftMargin: 4
             anchors.rightMargin: 4
             radius: 8
-            color: "#1e1e2e"
-            border.color: "#45475a"
+            color: Theme.surface
+            border.color: Theme.border
 
             Text {
                 id: helpText
@@ -86,7 +87,7 @@ Rectangle {
                 text: pill.help
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
-                color: "#cdd6f4"
+                color: Theme.foreground
                 font.family: "Maple Mono NF"
                 font.pixelSize: 13
             }

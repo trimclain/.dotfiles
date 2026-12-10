@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 import QtQuick.Layouts
 import Quickshell
 
@@ -22,7 +23,7 @@ PopupWindow {
     visible: false
     implicitWidth: fullYear ? 700 : 244
     implicitHeight: calendar.implicitHeight + 20
-    color: "#1e1e2e"
+    color: Theme.surface
     grabFocus: true
 
     ColumnLayout {
@@ -33,7 +34,7 @@ PopupWindow {
 
         Text {
             text: popup.now.getFullYear().toString()
-            color: "#cdd6f4"
+            color: Theme.foreground
             font.family: "Maple Mono NF"
             font.bold: true
             Layout.alignment: Qt.AlignHCenter

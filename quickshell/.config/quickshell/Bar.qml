@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
@@ -31,7 +32,7 @@ PanelWindow {
     anchors.right: true
     anchors.top: true
     implicitHeight: 32
-    color: "#11111b"
+    color: Theme.background
 
     Process {
         id: layoutChange
@@ -104,7 +105,7 @@ PanelWindow {
                                               : headphones ? "" : icons[Math.min(3, Math.floor(bar.status.volume / 25))]
                 visible: bar.status.sink != null
                 text: icon + " " + bar.status.volume + "%" + (bar.status.source?.muted ? " (󰍭)" : "")
-                foreground: "#f38ba8"
+                foreground: Theme.volume
                 help: "Left click: Mute output\nMiddle click: Audio mixer\nRight click: Mute microphone\nScroll: Adjust volume"
                 onPressedButton: button => {
                     if (button === Qt.LeftButton && bar.status.sink)
@@ -126,14 +127,14 @@ PanelWindow {
                 readonly property var icons: ["", "", "", "", "", "", "", "", ""]
                 visible: bar.status.brightness >= 0
                 text: (icons[Math.min(8, Math.floor(bar.status.brightness * 9 / 100))] ?? "") + " " + bar.status.brightness + "%"
-                foreground: "#fab387"
+                foreground: Theme.brightness
                 help: "Scroll: Adjust brightness"
                 onScrolled: steps => bar.status.adjustBrightness(steps)
             }
 
             Pill {
                 text: " " + (bar.status.keyboardLayout || "–")
-                foreground: "#f9e2af"
+                foreground: Theme.keyboard
                 help: "Left click: Switch keyboard layout\nRight click: Compose-key reminder"
                 onPressedButton: button => {
                     if (button === Qt.LeftButton)
@@ -147,7 +148,7 @@ PanelWindow {
                 readonly property string icon: bar.status.networkKind === "wired" ? "󰣺"
                                               : bar.status.networkKind === "wireless" ? "󰤨" : "󰣼"
                 text: icon + (!bar.compact && bar.status.networkLabel ? " " + bar.status.networkLabel : "")
-                foreground: "#a6e3a1"
+                foreground: Theme.network
                 help: (bar.status.networkLabel || "Disconnected") + "\nLeft click: Toggle Wi-Fi\nRight click: Edit connections"
                 onPressedButton: button => {
                     if (button === Qt.LeftButton)
@@ -160,7 +161,7 @@ PanelWindow {
             Pill {
                 text: "󰍛 " + (bar.status.memoryGiB < 0 ? "N/A" : bar.status.memoryGiB.toFixed(2) + " GiB"
                               + (bar.compact ? "" : " (" + bar.status.memoryPercent + "%)"))
-                foreground: "#89dceb"
+                foreground: Theme.memory
                 help: "Memory · Click to open the system monitor"
                 onPressedButton: button => {
                     if (button === Qt.LeftButton)
@@ -170,7 +171,7 @@ PanelWindow {
 
             Pill {
                 text: " " + (isNaN(bar.status.temperature) ? "N/A" : Math.round(bar.status.temperature) + "°C")
-                foreground: bar.status.temperature >= 90 ? "#ff0000" : "#89b4fa"
+                foreground: bar.status.temperature >= 90 ? Theme.temperatureHot : Theme.temperature
                 help: "Temperature · Click to open the system monitor"
                 onPressedButton: button => {
                     if (button === Qt.LeftButton)
@@ -184,14 +185,14 @@ PanelWindow {
                                                : icons[bar.status.charge >= 95 ? 10 : Math.max(0, Math.ceil(bar.status.charge / 10) - 1)]
                 visible: bar.status.charge >= 0
                 text: icon + " " + bar.status.charge + "%"
-                foreground: "#b4befe"
+                foreground: Theme.battery
                 help: "Battery"
             }
 
             Pill {
                 text: "󰐥"
                 padding: 10
-                foreground: "#cba6f7"
+                foreground: Theme.power
                 help: "Left click: Power menu\nRight click: Application launcher"
                 onPressedButton: button => {
                     if (button === Qt.LeftButton)

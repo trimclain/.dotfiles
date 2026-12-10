@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 import Quickshell
 import Quickshell.Services.SystemTray
 
@@ -8,7 +9,7 @@ Rectangle {
     implicitWidth: icons.implicitWidth + 20
     implicitHeight: 24
     radius: height / 2
-    color: "#1e1e2e"
+    color: Theme.surface
 
     Row {
         id: icons

@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 import Quickshell
 import Quickshell.Hyprland
 
@@ -30,16 +31,16 @@ Row {
             width: 24
             height: 24
             radius: 12
-            color: pointer.containsMouse ? "#313244" : focused ? "#7287fd" : urgent ? "#f38ba8" : "transparent"
+            color: pointer.containsMouse ? Theme.workspaceDim : focused ? Theme.accent : urgent ? Theme.workspaceUrgent : "transparent"
 
             Text {
                 anchors.centerIn: parent
                 text: tag.workspace?.name ?? tag.modelData.toString()
-                color: pointer.containsMouse ? "#cdd6f4"
-                       : tag.focused ? "#7287fd"
-                       : tag.urgent ? "#f38ba8"
-                       : tag.workspace?.active ? "#1e1e2e"
-                       : tag.occupied ? "#cdd6f4" : "#313244"
+                color: pointer.containsMouse ? Theme.foreground
+                       : tag.focused ? Theme.accent
+                       : tag.urgent ? Theme.workspaceUrgent
+                       : tag.workspace?.active ? Theme.surface
+                       : tag.occupied ? Theme.foreground : Theme.workspaceDim
                 font.family: "Maple Mono NF"
                 font.pixelSize: 13
                 font.bold: true
