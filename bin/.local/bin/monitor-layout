@@ -51,11 +51,15 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
 
         setup_first() {
             if [[ "$hyprland_config_provider" == "lua" ]]; then
-                run hyprctl eval "hl.monitor({ output = '$1', mode = 'preferred', position = 'auto', scale = 'auto', disabled = false })"
-                run hyprctl eval "hl.monitor({ output = '$2', disabled = true })"
+                run hyprctl eval "hl.monitor({ output = '$1', mode = 'preferred', position = 'auto', scale = 'auto', disabled = false })" || return
+                if [[ -n $2 ]]; then
+                    run hyprctl eval "hl.monitor({ output = '$2', disabled = true })"
+                fi
             else
-                run hyprctl keyword monitor "$1,preferred,auto,auto"
-                run hyprctl keyword monitor "$2,disable"
+                run hyprctl keyword monitor "$1,preferred,auto,auto" || return
+                if [[ -n $2 ]]; then
+                    run hyprctl keyword monitor "$2,disable"
+                fi
             fi
         }
         setup_second() {
@@ -145,7 +149,11 @@ else
     # xrandr --output DVI-D-0 --mode 2560x1440 --rate 59.95 --scale 1.5
 
     setup_first() {
-        run xrandr --output "$1" --auto --output "$2" --off
+        local args=(--output "$1" --auto)
+        if [[ -n $2 ]]; then
+            args+=(--output "$2" --off)
+        fi
+        run xrandr "${args[@]}"
     }
     setup_second() {
         run xrandr --output "$2" --mode "$EXTERNAL_RESOLUTION" --primary --output "$1" --off
@@ -163,40 +171,59 @@ for display in $connectedOutputs; do
     monitors+=("$display")
 done
 
-# External monitor is not always the first one
-if [[ ${monitors[0]} == *HDMI* ]]; then
-    INTERNAL=${monitors[1]}
-    EXTERNAL=${monitors[0]}
-else
-    INTERNAL=${monitors[0]}
-    EXTERNAL=${monitors[1]}
-fi
+first_output=${monitors[0]}
+second_output=
+for display in "${monitors[@]}"; do
+    case "$display" in
+        eDP*|LVDS*|DSI*)
+            first_output=$display
+            break
+            ;;
+    esac
+done
+for display in "${monitors[@]}"; do
+    if [[ $display != "$first_output" ]]; then
+        second_output=$display
+        break
+    fi
+done
 
-if [[ -z $EXTERNAL ]]; then
-    exit
+if [[ -z $second_output ]]; then
+    case "$MODE" in
+        --startup) exit 0 ;;
+        --first)
+            if [[ -z $first_output ]]; then
+                echo "Error: no connected displays" >&2
+                exit 1
+            fi
+            ;;
+        --second|--extend|--duplicate)
+            echo "Error: $MODE requires two connected displays" >&2
+            exit 1
+            ;;
+    esac
 fi
 
 if [[ "$DRY_RUN" == "true" ]]; then
-    echo -e "${CYAN}Internal:${RESET} ${MAGENTA}${INTERNAL}${RESET}, ${CYAN}External:${RESET} ${MAGENTA}${EXTERNAL}${RESET}"
+    echo -e "${CYAN}First:${RESET} ${MAGENTA}${first_output}${RESET}, ${CYAN}Second:${RESET} ${MAGENTA}${second_output}${RESET}"
 fi
 
 if [ "$MODE" = "--first" ]; then
     # Enable first monitor, turn off second one
-    setup_first "$INTERNAL" "$EXTERNAL"
+    setup_first "$first_output" "$second_output"
 elif [ "$MODE" = "--second" ]; then
     # Enable second monitor and make it primary, disable first monitor
-    setup_second "$INTERNAL" "$EXTERNAL"
+    setup_second "$first_output" "$second_output"
     # TODO: XORG: when first and second monitor have different resolutions,
     # don't use auto, use their resolution instead; problem found in awesomewm
 elif [ "$MODE" = "--extend" ]; then
     # Enable dual monitor setup, primary is the monitor, which was primary before
-    setup_extend "$INTERNAL" "$EXTERNAL"
+    setup_extend "$first_output" "$second_output"
     # TODO: XORG: when duplicating monitors with different resolutions,
     # using auto also doesn't work.
 elif [ "$MODE" = "--duplicate" ]; then
     # Enable duplicate monitor setup
-    setup_duplicate "$INTERNAL" "$EXTERNAL"
+    setup_duplicate "$first_output" "$second_output"
 elif [ "$MODE" = "--startup" ]; then
-    # If there's a connected hmdi output, make --second
-    setup_second "$INTERNAL" "$EXTERNAL" "--startup"
+    setup_second "$first_output" "$second_output" "--startup"
 fi
