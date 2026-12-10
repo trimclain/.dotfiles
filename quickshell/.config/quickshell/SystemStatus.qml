@@ -163,8 +163,9 @@ Scope {
         function onRawEvent(event) {
             if (event.name === "activelayout" || event.name === "configreloaded")
                 keyboardRefresh.restart();
-            if (event.name === "configreloaded") {
+            if (event.name === "configreloaded" || (event.name === "custom" && event.data === "workspace-layout-changed"))
                 Hyprland.refreshWorkspaces();
+            if (event.name === "configreloaded") {
                 submapQuery.running = true;
             } else if (event.name === "submap") {
                 status.submap = event.data;

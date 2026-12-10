@@ -458,6 +458,36 @@ hl.bind(mainMod .. " + 0", hl.dsp.exec_cmd("~/.local/bin/powermenu"))
 --------------
 --- LAYOUT ---
 --------------
+local workspaceLayouts = { "dwindle", "master", "scrolling" }
+
+local function cycleWorkspaceLayout(direction)
+    local workspace = hl.get_active_special_workspace() or hl.get_active_workspace()
+    if not workspace then
+        return
+    end
+
+    local nextLayout = workspaceLayouts[1]
+    for index, layout in ipairs(workspaceLayouts) do
+        if layout == workspace.tiled_layout then
+            nextLayout = workspaceLayouts[(index - 1 + direction) % #workspaceLayouts + 1]
+            break
+        end
+    end
+
+    hl.workspace_rule({ workspace = workspace.addressable_name, layout = nextLayout })
+    -- Apply the rule before IPC clients fetch the workspace again.
+    hl.exec_scheduled_prop_refresh_immediately()
+    hl.dispatch(hl.dsp.event("workspace-layout-changed"))
+end
+
+hl.bind(mainMod .. " + TAB", function()
+    cycleWorkspaceLayout(1)
+end, { description = "Next workspace layout" })
+
+hl.bind(mainMod .. " + SHIFT + TAB", function()
+    cycleWorkspaceLayout(-1)
+end, { description = "Previous workspace layout" })
+
 -- Move focus
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
