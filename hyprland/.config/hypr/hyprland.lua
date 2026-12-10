@@ -671,11 +671,20 @@ hl.config({
 -- {{{ Autostart
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
--- Monitor Layout (runs on every config reload due to how it works)
-hl.exec_cmd("~/.local/bin/monitor-layout --startup")
+local function applyMonitorLayout()
+    hl.exec_cmd("~/.local/bin/monitor-layout --startup")
+end
 
--- put former exec-once commands inside the func and former exec commands outside
+hl.on("config.reloaded", function()
+    -- The initial config load can happen before monitors are initialized.
+    if #hl.get_monitors() > 0 then
+        applyMonitorLayout()
+    end
+end)
+
 hl.on("hyprland.start", function()
+    applyMonitorLayout()
+
     -- Notification Manager
     hl.exec_cmd("dunst")
 
@@ -684,9 +693,6 @@ hl.on("hyprland.start", function()
 
     -- Authentification Agent for GUI sudo popups
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
-
-    -- Monitor Layout (have to duplicate since hyprland ignores anything outside this function during startup)
-    hl.exec_cmd("~/.local/bin/monitor-layout --startup")
 
     -- Status Bar
     hl.exec_cmd("qs --no-duplicate")
