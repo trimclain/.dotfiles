@@ -37,7 +37,11 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
     ###########################################################################
     if [[ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]]; then
 
-        connectedOutputs=$(hyprctl monitors all | awk '$1 == "Monitor"{print $2}')
+        if ! hyprland_monitors=$(hyprctl monitors all); then
+            echo "Error: could not query Hyprland displays" >&2
+            exit 1
+        fi
+        connectedOutputs=$(awk '$1 == "Monitor" { print $2 }' <<< "$hyprland_monitors")
 
         hyprland_config_provider=$(hyprctl status | awk '$1 == "configProvider:"{print $2}')
 
