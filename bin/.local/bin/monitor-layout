@@ -62,21 +62,56 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
                 fi
             fi
         }
+        run_hyprctl() {
+            if [[ "$DRY_RUN" == "true" ]]; then
+                run hyprctl "$@"
+                return
+            fi
+
+            local reply
+            if ! reply=$(hyprctl "$@") || [[ $reply != ok ]]; then
+                printf 'Error: hyprctl %s failed: %s\n' "$*" "${reply:-no reply}" >&2
+                return 1
+            fi
+        }
+        verify_active_output() {
+            if [[ "$DRY_RUN" == "true" ]]; then
+                run hyprctl monitors
+                return
+            fi
+
+            local active_monitors attempt
+            # Give Hyprland time to apply the monitor rule.
+            for attempt in {1..5}; do
+                active_monitors=$(hyprctl monitors) || break
+                if awk -v output="$1" '$1 == "Monitor" && $2 == output { found = 1 } END { exit !found }' <<< "$active_monitors"; then
+                    return 0
+                fi
+                if [[ $attempt != 5 ]]; then
+                    sleep 0.1
+                fi
+            done
+
+            printf 'Error: could not confirm Hyprland display %s is active\n' "$1" >&2
+            return 1
+        }
         setup_second() {
+            local -a enable disable focus
             if [[ "$hyprland_config_provider" == "lua" ]]; then
-                run hyprctl eval "hl.monitor({ output = '$1', disabled = true })"
-                run hyprctl eval "hl.monitor({ output = '$2', mode = 'preferred', position = 'auto', scale = 'auto', disabled = false })"
-                if [[ "$3" == "--startup" ]]; then
-                    run hyprctl dispatch "hl.dsp.focus({ workspace = 1 })"
-                fi
+                enable=(eval "hl.monitor({ output = '$2', mode = 'preferred', position = 'auto', scale = 'auto', disabled = false })")
+                disable=(eval "hl.monitor({ output = '$1', disabled = true })")
+                focus=(dispatch "hl.dsp.focus({ workspace = 1 })")
             else
-                run hyprctl keyword monitor "$1,disable"
-                run hyprctl keyword monitor "$2,preferred,auto,auto"
-                # run hyprctl keyword monitor "$2,$EXTERNAL_RESOLUTION,auto,auto"
-                if [[ "$3" == "--startup" ]]; then
-                    # we're always on workspace 2 on startup for some reason
-                    run hyprctl dispatch workspace 1
-                fi
+                enable=(keyword monitor "$2,preferred,auto,auto")
+                disable=(keyword monitor "$1,disable")
+                focus=(dispatch workspace 1)
+            fi
+
+            run_hyprctl "${enable[@]}" || return
+            verify_active_output "$2" || return
+            run_hyprctl "${disable[@]}" || return
+            if [[ "$3" == "--startup" ]]; then
+                run_hyprctl "${focus[@]}"
             fi
         }
         setup_extend() {
