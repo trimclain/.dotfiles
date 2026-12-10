@@ -37,7 +37,7 @@ Item {
             y: modelData.y
             width: modelData.width
             height: modelData.height
-            radius: icon.layout === "dwindle" ? 0.5 : 1
+            radius: 1
             color: Theme.foreground
             opacity: icon.layout === "scrolling" && index !== 1 ? 0.55 : 1
         }
