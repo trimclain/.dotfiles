@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+
+# Prefer wired connections, as the Awesome bar does.
+wired=()
+wireless=()
+for path in /sys/class/net/*; do
+    iface=${path##*/}
+    case $iface in
+        lo|tailscale0|wt0|virbr*|wg*|docker*|veth*) continue ;;
+    esac
+    { read -r carrier < "$path/carrier"; } 2>/dev/null || continue
+    [[ $carrier == 1 ]] || continue
+    if [[ -d $path/wireless || -e $path/phy80211 ]]; then
+        wireless+=("$iface")
+    else
+        wired+=("$iface")
+    fi
+done
+
+if (( ${#wired[@]} )); then
+    kind=wired
+    iface=${wired[0]}
+elif (( ${#wireless[@]} )); then
+    kind=wireless
+    iface=${wireless[0]}
+    label=$(nmcli -g GENERAL.CONNECTION device show "$iface" 2>/dev/null)
+fi
+
+if [[ -n $iface ]]; then
+    if [[ -z $label || $label == -- ]]; then
+        label=$(ip -4 -o addr show dev "$iface" scope global | awk 'NR == 1 { split($4, ip, "/"); print ip[1] }')
+    fi
+    printf '%s\n%s\n' "$kind" "${label:-$iface}"
+fi

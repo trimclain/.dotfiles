@@ -38,6 +38,7 @@ CONFIGS = {
     # bar
     "polybar": ".config/polybar",
     "waybar": ".config/waybar",
+    "quickshell": ".config/quickshell",
 
     # editor
     "vim": ".vimrc",

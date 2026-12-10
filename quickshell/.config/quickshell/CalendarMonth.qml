@@ -1,0 +1,53 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+ColumnLayout {
+    id: calendar
+
+    required property date today
+    required property int month
+    spacing: 2
+
+    Text {
+        Layout.alignment: Qt.AlignHCenter
+        text: Qt.locale().standaloneMonthName(calendar.month)
+        color: "#cdd6f4"
+        font.family: "Maple Mono NF"
+        font.bold: true
+    }
+
+    DayOfWeekRow {
+        Layout.fillWidth: true
+        delegate: Text {
+            required property string shortName
+            text: shortName
+            horizontalAlignment: Text.AlignHCenter
+            color: "#a6adc8"
+            font.family: "Maple Mono NF"
+        }
+    }
+
+    MonthGrid {
+        Layout.fillWidth: true
+        implicitHeight: 104
+        month: calendar.month
+        year: calendar.today.getFullYear()
+
+        delegate: Rectangle {
+            required property var model
+            readonly property bool today: model.month === calendar.today.getMonth()
+                                          && model.day === calendar.today.getDate()
+                                          && model.month === calendar.month
+            radius: 5
+            color: today ? "#7287fd" : "transparent"
+
+            Text {
+                anchors.centerIn: parent
+                text: model.day
+                color: today ? "#11111b" : model.month === calendar.month ? "#cdd6f4" : "#6c7086"
+                font.family: "Maple Mono NF"
+            }
+        }
+    }
+}
