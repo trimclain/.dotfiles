@@ -14,7 +14,7 @@
 -------------------------------------------------------------------------------
 
 -- Lua Config for Hyprland v0.55+
--- Docs: https://wiki.hypr.land/Configuring/Start/
+-- Docs: https://wiki.hypr.land/configuring/
 
 -- {{{ Helper Functions
 
@@ -46,7 +46,7 @@ end
 
 -- {{{ Monitors
 
--- See https://wiki.hypr.land/Configuring/Basics/Monitors/
+-- See https://wiki.hypr.land/configuring/core/monitors/
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
 -- }}}
@@ -77,29 +77,29 @@ local cursorSize = "20"
 -- whether to enable shadow and blur
 local dontSaveBattery = false
 
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
+-- See https://wiki.hypr.land/configuring/core/environment-variables/
 hl.env("XCURSOR_SIZE", cursorSize)
 hl.env("XCURSOR_THEME", cursorTheme)
 hl.env("HYPRCURSOR_SIZE", cursorSize)
 hl.env("HYPRCURSOR_THEME", cursorTheme)
 
 -- TODO: move nvidia variables here
--- https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/#nvidia-specific
+-- https://wiki.hypr.land/nvidia/
 
 -- }}}
 
 -- {{{ General
 
--- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
+-- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({
-    -- See https://wiki.hypr.land/Configuring/Basics/Variables/#general
+    -- See https://wiki.hypr.land/configuring/core/config-options/#general
     general = {
         gaps_in = 4, -- 5
         gaps_out = 8, -- 20
 
         border_size = 2,
 
-        -- See https://wiki.hypr.land/Configuring/Basics/Variables/#variable-types for info about colors
+        -- See https://wiki.hypr.land/configuring/core/config-options/#general-colors for info about colors
         col = {
             active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
             inactive_border = "rgba(595959aa)",
@@ -108,7 +108,7 @@ hl.config({
         -- Enable resizing windows by clicking and dragging on borders and gaps
         resize_on_border = true, -- false
 
-        -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
+        -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
         allow_tearing = false,
 
         -- layout = "master", -- "dwindle"
@@ -121,7 +121,7 @@ hl.config({
 -- {{{ Decoration
 
 hl.config({
-    -- See https://wiki.hypr.land/Configuring/Basics/Variables/#decoration
+    -- See https://wiki.hypr.land/configuring/core/config-options/#decoration
     decoration = {
         rounding = 7, -- 10
         rounding_power = 2,
@@ -138,7 +138,7 @@ hl.config({
         },
 
         blur = {
-            -- See https://wiki.hypr.land/Configuring/Basics/Variables/#blur
+            -- See https://wiki.hypr.land/configuring/core/config-options/#blur
             enabled = dontSaveBattery,
             size = 3,
             passes = 1,
@@ -152,7 +152,7 @@ hl.config({
 -- {{{ Animations
 
 hl.config({
-    -- See https://wiki.hypr.land/Configuring/Basics/Variables/#animations
+    -- See https://wiki.hypr.land/configuring/core/config-options/#animations
     animations = {
         enabled = true,
     },
@@ -160,17 +160,17 @@ hl.config({
 
 -- {{{ Defaults
 
--- Default curves, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/#curves
+-- Default curves, see https://wiki.hypr.land/configuring/core/animations/#curves
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
 hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 
--- Default springs, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/#spring
+-- Default springs, see https://wiki.hypr.land/configuring/core/animations/#spring
 hl.curve("easy", { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
 
--- Default animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
+-- Default animations, see https://wiki.hypr.land/configuring/core/animations/
 hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
 hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
@@ -244,9 +244,9 @@ hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "a
 --  {{{ Input and Gestures
 
 hl.config({
-    -- See https://wiki.hypr.land/Configuring/Basics/Variables/#input
+    -- See https://wiki.hypr.land/configuring/core/config-options/#input
     input = {
-        -- See https://wiki.hypr.land/Configuring/Basics/Binds/#switchable-keyboard-layouts
+        -- See https://wiki.hypr.land/configuring/core/binds/keyboard-layouts/
         kb_layout = "us,ru",
         kb_variant = "",
         kb_model = "",
@@ -271,7 +271,7 @@ hl.config({
     },
 })
 
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Gestures/
+-- See https://wiki.hypr.land/configuring/core/binds/gestures/
 hl.gesture({
     fingers = 3,
     direction = "horizontal",
@@ -279,7 +279,7 @@ hl.gesture({
 })
 
 -- Example per-device config
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
+-- See https://wiki.hypr.land/configuring/core/binds/devices/per-device/ for more
 -- hl.device({
 --     name = "epic-mouse-v1",
 --     sensitivity = -0.5,
@@ -289,7 +289,7 @@ hl.gesture({
 
 -- {{{ Cursor
 
--- See https://wiki.hypr.land/Configuring/Basics/Variables/#cursor
+-- See https://wiki.hypr.land/configuring/core/config-options/#cursor
 hl.config({
     cursor = {
         hide_on_key_press = true, -- false
@@ -303,7 +303,7 @@ hl.config({
 
 -- {{{ Layouts
 
--- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/
+-- See https://wiki.hypr.land/configuring/layouts/dwindle-layout/
 hl.config({
     dwindle = {
         -- 0 -> split follows mouse (default)
@@ -315,14 +315,14 @@ hl.config({
     },
 })
 
--- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/
+-- See https://wiki.hypr.land/configuring/layouts/master-layout/
 hl.config({
     master = {
         new_status = "slave", -- master, slave, inherit
     },
 })
 
--- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/
+-- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/
 hl.config({
     scrolling = {
         fullscreen_on_one_column = true,
@@ -332,7 +332,7 @@ hl.config({
 -- }}}
 
 -- {{{ Window Rules
--- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
+-- See https://wiki.hypr.land/configuring/core/rules/window-rules/
 
 -- To get more information about a window class use `hyprctl clients`
 hl.window_rule({
@@ -368,7 +368,7 @@ hl.window_rule({
     no_focus = true,
 })
 
--- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/#layer-rules
+-- See https://wiki.hypr.land/configuring/core/rules/layer-rules/
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
 --     name  = "no-anim-overlay",
@@ -389,7 +389,7 @@ hl.window_rule({
 -- }}}
 
 -- {{{ Workspace Rules
--- See https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
+-- See https://wiki.hypr.land/configuring/core/rules/workspace-rules/
 
 hl.workspace_rule({ workspace = "3", layout = "scrolling" })
 hl.workspace_rule({ workspace = "4", layout = "dwindle" })
@@ -403,11 +403,11 @@ hl.workspace_rule({ workspace = "6", layout = "scrolling" })
 -- }}}
 
 -- {{{ Ecosystem and Permissions
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Permissions/
+-- See https://wiki.hypr.land/configuring/core/advanced-configuration/permissions/
 -- Permission changes here require a Hyprland restart and are not applied on-the-fly for security reasons
 
 hl.config({
-    -- See https://wiki.hypr.land/Configuring/Basics/Variables/#ecosystem
+    -- See https://wiki.hypr.land/configuring/core/config-options/#ecosystem
     ecosystem = {
         no_update_news = true, -- false
         no_donation_nag = true, -- false
@@ -425,7 +425,7 @@ hl.config({
 
 -- TODO: add descriptions and implement mainMod + ? to see all binds like in awesome with `hyprctl binds`
 
--- See https://wiki.hypr.land/Configuring/Basics/Binds/
+-- See https://wiki.hypr.land/configuring/core/binds/
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + W", hl.dsp.window.close())
 
@@ -483,7 +483,7 @@ hl.bind(mainMod .. "+ CTRL + l", hl.dsp.window.resize({ x = 40, y = 0 }))
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.config({
-    -- https://wiki.hypr.land/Configuring/Basics/Variables/#binds
+    -- https://wiki.hypr.land/configuring/core/config-options/#binds
     binds = {
         drag_threshold = 10, -- Fire a drag event only after dragging for more than 10px
     },
@@ -519,16 +519,15 @@ end
 --- SCREENS ---
 ---------------
 -- Switch between monitors
--- See https://wiki.hypr.land/Configuring/Basics/Dispatchers/#monitor
+-- See https://wiki.hypr.land/configuring/core/dispatchers/#general
 -- hl.bind(mainMod .. "+ period", hl.dsp.focus({ moinitor = "+1" }))
 -- hl.bind(mainMod .. "+ comma", hl.dsp.focus({ moinitor = "-1" }))
 
 ---------------
 --- SUBMAPS ---
 ---------------
--- See https://wiki.hypr.land/Configuring/Basics/Binds/#submaps
+-- See https://wiki.hypr.land/configuring/core/binds/submaps/
 -- Resize
--- BUG: devs forgot to define it correctly, hl.resize doesn't exits
 hl.bind(altMod .. " + R", hl.dsp.submap("resize"))
 hl.define_submap("resize", function()
     hl.bind("right", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true })
@@ -542,11 +541,6 @@ end)
 -- Monitor Layout
 hl.bind(altMod .. " + M", hl.dsp.submap("monitor-layout"))
 hl.define_submap("monitor-layout", "reset", function()
-    -- BUG: this devs forgot to make functions work in binds
-    -- hl.bind("1", function()
-    --     hl.dsp.exec_cmd("~/.local/bin/monitor-layout --first")
-    --     hl.dsp.submap("reset")
-    -- end)
     hl.bind("1", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --first"))
     hl.bind("2", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --second"))
     hl.bind("E", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --extend"))
@@ -558,7 +552,7 @@ end)
 --------------------
 --- GLOBAL BINDS ---
 --------------------
--- See https://wiki.hypr.land/Configuring/Basics/Binds/#global-keybinds
+-- See https://wiki.hypr.land/configuring/core/binds/globals/
 -- pass the default OBS "Start/Stop Recording" keybind to make it work globally
 --hl.bind("SUPER + F10", hl.dsp.pass({ window = "class:^(com\\.obsproject\\.Studio)$" }))
 -- Send SUPER + F4 to OBS when SUPER + F10 is pressed
@@ -575,7 +569,7 @@ hl.bind(mainMod .. " + mouse:275", hl.dsp.pass({ window = "class:^(discord)$" })
 --  WARN: Systemd HandleLidSwitch settings in logind.conf may conflict with
 --
 -- Hyprland’s laptop lid switch configurations.
--- See https://wiki.hypr.land/Configuring/Basics/Binds/#switches
+-- See https://wiki.hypr.land/configuring/core/binds/switches/
 -- Trigger when the switch is toggled.
 --hl.bind("switch:[switch name]", hl.dsp.exec_cmd("swaylock"), { locked = true })
 -- Trigger when the switch is turning on.
@@ -648,7 +642,7 @@ hl.bind(
 -- {{{ Miscellaneous and Debug
 
 hl.config({
-    -- See https://wiki.hypr.land/Configuring/Basics/Variables/#misc
+    -- See https://wiki.hypr.land/configuring/core/config-options/#misc
     misc = {
         disable_hyprland_logo = true, -- false
         disable_splash_rendering = true, -- false
@@ -660,7 +654,7 @@ hl.config({
         anr_missed_pings = 3, -- 5
     },
 
-    -- See https://wiki.hypr.land/Configuring/Basics/Variables/#debug
+    -- See https://wiki.hypr.land/configuring/core/config-options/#debug
     -- debug = {
     --     disable_logs = false,
     -- },
@@ -669,7 +663,7 @@ hl.config({
 -- }}}
 
 -- {{{ Autostart
--- See https://wiki.hypr.land/Configuring/Basics/Autostart/
+-- See https://wiki.hypr.land/configuring/core/autostart/
 
 local function applyMonitorLayout()
     hl.exec_cmd("~/.local/bin/monitor-layout --startup")
