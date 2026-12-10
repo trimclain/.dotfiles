@@ -14,7 +14,7 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         text: Qt.locale().standaloneMonthName(calendar.month)
         color: Theme.foreground
-        font.family: "Maple Mono NF"
+        font.family: Theme.fontFamily
         font.bold: true
     }
 
@@ -25,7 +25,7 @@ ColumnLayout {
             text: shortName
             horizontalAlignment: Text.AlignHCenter
             color: Theme.mutedForeground
-            font.family: "Maple Mono NF"
+            font.family: Theme.fontFamily
         }
     }
 
@@ -47,7 +47,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: model.day
                 color: today ? Theme.background : model.month === calendar.month ? Theme.foreground : Theme.dimForeground
-                font.family: "Maple Mono NF"
+                font.family: Theme.fontFamily
             }
         }
     }

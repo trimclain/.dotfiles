@@ -41,7 +41,7 @@ Row {
                        : tag.urgent ? Theme.workspaceUrgent
                        : tag.workspace?.active ? Theme.surface
                        : tag.occupied ? Theme.foreground : Theme.workspaceDim
-                font.family: "Maple Mono NF"
+                font.family: Theme.fontFamily
                 font.pixelSize: 13
                 font.bold: true
             }

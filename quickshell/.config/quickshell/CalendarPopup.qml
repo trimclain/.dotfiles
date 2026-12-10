@@ -35,7 +35,7 @@ PopupWindow {
         Text {
             text: popup.now.getFullYear().toString()
             color: Theme.foreground
-            font.family: "Maple Mono NF"
+            font.family: Theme.fontFamily
             font.bold: true
             Layout.alignment: Qt.AlignHCenter
         }

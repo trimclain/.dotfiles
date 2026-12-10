@@ -3,8 +3,10 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Catppuccin Mocha Palette
 Singleton {
+    readonly property string fontFamily: "Maple Mono NF"
+
+    // Catppuccin Mocha Palette
     readonly property color background: "#11111b"
     readonly property color surface: "#1e1e2e"
     readonly property color foreground: "#cdd6f4"

@@ -22,7 +22,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         color: Theme.foreground
-        font.family: "Maple Mono NF"
+        font.family: Theme.fontFamily
         font.pixelSize: 13
         font.letterSpacing: 0.2
         textFormat: Text.PlainText
@@ -88,7 +88,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 color: Theme.foreground
-                font.family: "Maple Mono NF"
+                font.family: Theme.fontFamily
                 font.pixelSize: 13
             }
         }
