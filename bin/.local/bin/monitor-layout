@@ -23,6 +23,8 @@ case "$MODE" in
   --duplicate   Mirror the desktop across both displays.
   --startup     Use the second display at startup when available.
   -d            Show the layout commands without applying them.
+
+Supported sessions are X11 and Hyprland with a Lua config.
 EOF
         exit 0
         ;;
@@ -68,14 +70,19 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
     # WAYLAND
     ###########################################################################
     if [[ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]]; then
-
+        if ! hyprland_status=$(hyprctl status); then
+            echo "Error: could not query Hyprland config provider (Lua is required)" >&2
+            exit 1
+        fi
+        if [[ $(awk '$1 == "configProvider:" { print $2 }' <<< "$hyprland_status") != lua ]]; then
+            echo "Error: monitor-layout requires Hyprland with a Lua config (hyprland.lua)" >&2
+            exit 1
+        fi
         if ! hyprland_monitors=$(hyprctl monitors all); then
             echo "Error: could not query Hyprland displays" >&2
             exit 1
         fi
         connectedOutputs=$(awk '$1 == "Monitor" { print $2 }' <<< "$hyprland_monitors")
-
-        hyprland_config_provider=$(hyprctl status | awk '$1 == "configProvider:"{print $2}')
 
         run_hyprctl() {
             if [[ "$DRY_RUN" == "true" ]]; then
@@ -119,91 +126,47 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
         }
 
         setup_first() {
-            if [[ "$hyprland_config_provider" == "lua" ]]; then
-                enable_lua_output "$1" || return
-                if [[ -n $2 ]]; then
-                    verify_active_outputs "$1" || return
-                    run_hyprctl eval "hl.monitor({ output = '$2', disabled = true })"
-                fi
-            else
-                run hyprctl keyword monitor "$1,preferred,auto,auto" || return
-                if [[ -n $2 ]]; then
-                    run hyprctl keyword monitor "$2,disable"
-                fi
+            enable_lua_output "$1" || return
+            if [[ -n $2 ]]; then
+                verify_active_outputs "$1" || return
+                run_hyprctl eval "hl.monitor({ output = '$2', disabled = true })"
             fi
         }
         setup_second() {
-            local -a disable focus
-            if [[ "$hyprland_config_provider" == "lua" ]]; then
-                enable_lua_output "$2" || return
-                disable=(eval "hl.monitor({ output = '$1', disabled = true })")
-                focus=(dispatch "hl.dsp.focus({ workspace = 1 })")
-            else
-                run_hyprctl keyword monitor "$2,preferred,auto,auto" || return
-                disable=(keyword monitor "$1,disable")
-                focus=(dispatch workspace 1)
-            fi
-
+            enable_lua_output "$2" || return
             verify_active_outputs "$2" || return
-            run_hyprctl "${disable[@]}" || return
+            run_hyprctl eval "hl.monitor({ output = '$1', disabled = true })" || return
             if [[ "$3" == "--startup" ]]; then
-                run_hyprctl "${focus[@]}"
+                run_hyprctl dispatch "hl.dsp.focus({ workspace = 1 })"
             fi
         }
         setup_extend() {
-            if [[ "$hyprland_config_provider" == "lua" ]]; then
-                enable_lua_output "$1" 0x0 || return
-                enable_lua_output "$2" auto-right || return
-                verify_active_outputs "$1" "$2" || return
+            enable_lua_output "$1" 0x0 || return
+            enable_lua_output "$2" auto-right || return
+            verify_active_outputs "$1" "$2" || return
 
-                run_hyprctl eval "
-                    local targets = {}
-                    for id = 1, 9 do
-                        local monitor = id <= 6 and '$2' or '$1'
-                        targets[id] = monitor
-                        hl.workspace_rule({ workspace = tostring(id), monitor = monitor, default = id == 1 or id == 7 })
+            run_hyprctl eval "
+                local targets = {}
+                for id = 1, 9 do
+                    local monitor = id <= 6 and '$2' or '$1'
+                    targets[id] = monitor
+                    hl.workspace_rule({ workspace = tostring(id), monitor = monitor, default = id == 1 or id == 7 })
+                end
+
+                -- Rules place new workspaces. Move existing workspaces separately.
+                for _, ws in ipairs(hl.get_workspaces()) do
+                    local monitor = targets[ws.id]
+                    if monitor and (not ws.monitor or ws.monitor.name ~= monitor) then
+                        local result = hl.dispatch(hl.dsp.workspace.move({ workspace = ws, monitor = monitor }))
+                        assert(result.ok, result.error)
                     end
-
-                    -- Rules place new workspaces. Move existing workspaces separately.
-                    for _, ws in ipairs(hl.get_workspaces()) do
-                        local monitor = targets[ws.id]
-                        if monitor and (not ws.monitor or ws.monitor.name ~= monitor) then
-                            local result = hl.dispatch(hl.dsp.workspace.move({ workspace = ws, monitor = monitor }))
-                            assert(result.ok, result.error)
-                        end
-                    end
-                "
-            else
-                # first on the left of second
-                # TODO: should I force my laptop monitor to stay at scale 1 instead of auto being 1.5?
-                run hyprctl keyword monitor "$1,preferred,0x0,auto"
-                run hyprctl keyword monitor "$2,preferred,auto-right,auto"
-
-                run hyprctl keyword workspace "1, monitor:$2, default:true"
-                run hyprctl keyword workspace "2, monitor:$2, default:true"
-                run hyprctl keyword workspace "3, monitor:$2, default:true"
-                run hyprctl keyword workspace "4, monitor:$2, default:true"
-                run hyprctl keyword workspace "5, monitor:$2, default:true"
-                run hyprctl keyword workspace "6, monitor:$2, default:true"
-                run hyprctl keyword workspace "7, monitor:$1, default:true"
-                run hyprctl keyword workspace "8, monitor:$1, default:true"
-                run hyprctl keyword workspace "9, monitor:$1, default:true"
-
-                # FIX: workspace 1 is for some reason on $1 but can be seen on both bars
-                # NOTE: this gets fixed after I empty workspace 1, go to workspace 7 and come back
-                run hyprctl dispatch workspace 7
-                run hyprctl dispatch workspace 1
-
-            fi
+                end
+            "
         }
         setup_duplicate() {
-            if [[ "$hyprland_config_provider" == "lua" ]]; then
-                enable_lua_output "$2" || return
-                verify_active_outputs "$2" || return
-                enable_lua_output "$1" auto "$2"
-            else
-                run hyprctl keyword monitor "$1, preferred, auto, 1, mirror, $2"
-            fi
+            enable_lua_output "$2" || return
+            verify_active_outputs "$2" || return
+            enable_lua_output "$1" auto "$2"
         }
     else
         current_desktop="${DESKTOP_SESSION:-${XDG_CURRENT_DESKTOP:-current desktop}}"
@@ -222,11 +185,6 @@ else
     fi
     xrandr_state=$(LC_ALL=C xrandr "${xrandr_args[@]}") || exit 1
     connectedOutputs=$(awk '/^[^[:space:]]/ && $2 == "connected" { print $1 }' <<< "$xrandr_state")
-    # Get the number of enabled monitors:
-    # number=$(xrandr --listmonitors | grep Monitors | awk '{print $NF}')
-
-    # TODO: add --mode, --rate, --scale
-    # xrandr --output DVI-D-0 --mode 2560x1440 --rate 59.95 --scale 1.5
 
     setup_first() {
         local args=(--output "$1" --preferred)
