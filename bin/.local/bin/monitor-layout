@@ -1,8 +1,40 @@
 #!/usr/bin/env bash
 
-MODE="$1"
+print_usage() {
+    local name=${0##*/}
+    printf 'Usage: %s {--first|--second|--extend|--duplicate|--startup} [-d]\n       %s --help\n' "$name" "$name"
+}
+
+usage_error() {
+    print_usage >&2
+    exit 2
+}
+
+MODE=${1:-}
+case "$MODE" in
+    --help)
+        (($# == 1)) || usage_error
+        print_usage
+        cat << 'EOF'
+
+  --first       Enable the first display and disable the second if present.
+  --second      Enable the second display and disable the first.
+  --extend      Extend the desktop across both displays.
+  --duplicate   Mirror the desktop across both displays.
+  --startup     Use the second display at startup when available.
+  -d            Show the layout commands without applying them.
+EOF
+        exit 0
+        ;;
+    --first | --second | --extend | --duplicate | --startup) ;;
+    *) usage_error ;;
+esac
+if (($# > 2)) || [[ $# -eq 2 && $2 != -d ]]; then
+    usage_error
+fi
+
 DRY_RUN='false'
-if [[ "$2" == "-d" ]]; then
+if [[ ${2:-} == "-d" ]]; then
     DRY_RUN='true'
 fi
 
