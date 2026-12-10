@@ -9,16 +9,25 @@ Row {
     required property HyprlandMonitor monitor
     required property bool primary
 
+    // Keep delegates in place when workspace objects change but their IDs stay the same.
+    readonly property string workspaceIds: {
+        const ids = new Set(primary ? [1, 2, 3, 4, 5, 6] : [7, 8, 9]);
+        for (const workspace of Hyprland.workspaces.values) {
+            // Keep the placeholder until a new workspace has a monitor.
+            if (workspace.id <= 0 || !workspace.monitor)
+                continue;
+            if (workspace.monitor === monitor)
+                ids.add(workspace.id);
+            else
+                ids.delete(workspace.id);
+        }
+        return [...ids].sort((a, b) => a - b).join(",");
+    }
+
     spacing: 2
 
     Repeater {
-        model: {
-            const defaults = workspaces.primary ? [1, 2, 3, 4, 5, 6] : [7, 8, 9];
-            const active = Hyprland.workspaces.values;
-            const local = active.filter(workspace => workspace.id > 0 && workspace.monitor === workspaces.monitor);
-            const placeholders = defaults.filter(id => !active.some(workspace => workspace.id === id));
-            return local.map(workspace => workspace.id).concat(placeholders).sort((a, b) => a - b);
-        }
+        model: workspaces.workspaceIds ? workspaces.workspaceIds.split(",").map(Number) : []
 
         delegate: Rectangle {
             id: tag
@@ -31,13 +40,13 @@ Row {
             width: 24
             height: 24
             radius: 12
-            color: pointer.containsMouse ? Theme.workspaceDim : focused ? Theme.accent : urgent ? Theme.workspaceUrgent : "transparent"
+            color: focused ? Theme.accent : pointer.containsMouse ? Theme.workspaceDim : urgent ? Theme.workspaceUrgent : "transparent"
 
             Text {
                 anchors.centerIn: parent
                 text: tag.workspace?.name ?? tag.modelData.toString()
-                color: pointer.containsMouse ? Theme.foreground
-                       : tag.focused ? Theme.accent
+                color: tag.focused ? Theme.accent
+                       : pointer.containsMouse ? Theme.foreground
                        : tag.urgent ? Theme.workspaceUrgent
                        : tag.workspace?.active ? Theme.surface
                        : tag.occupied ? Theme.foreground : Theme.workspaceDim
