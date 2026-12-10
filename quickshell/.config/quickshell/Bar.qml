@@ -16,13 +16,12 @@ PanelWindow {
     readonly property var workspace: monitor?.activeWorkspace
     readonly property string layout: workspace?.lastIpcObject.tiledLayout ?? "dwindle"
     readonly property bool compact: width < 1920
-    readonly property var layoutIcons: ({ dwindle: "dwindle", master: "tile", scrolling: "tilebottom" })
+    readonly property list<string> layouts: ["dwindle", "master", "scrolling"]
 
     function cycleLayout(steps: int): void {
         if (!workspace || layoutChange.running)
             return;
 
-        const layouts = Object.keys(layoutIcons);
         const index = layouts.indexOf(layout);
         const next = layouts[(index + steps + layouts.length) % layouts.length];
         layoutChange.exec(["hyprctl", "eval", 'hl.workspace_rule({ workspace = "' + workspace.id + '", layout = "' + next + '" })']);
@@ -63,12 +62,9 @@ PanelWindow {
             }
             onScrolled: steps => bar.cycleLayout(steps)
 
-            Image {
+            LayoutIcon {
                 anchors.centerIn: parent
-                width: 14
-                height: 14
-                source: "layouts/" + (bar.layoutIcons[bar.layout] ?? "tile") + ".png"
-                fillMode: Image.PreserveAspectFit
+                layout: bar.layout
             }
         }
 
