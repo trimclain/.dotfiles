@@ -31,14 +31,6 @@ run() {
     fi
 }
 
-# TODO: this is not always the case
-#INTERNAL_WIDTH="1366"
-#INTERNAL_HEIGHT="768"
-#INTERNAL_RESOLUTION="${INTERNAL_WIDTH}x${INTERNAL_HEIGHT}"
-EXTERNAL_WIDTH="1920"
-EXTERNAL_HEIGHT="1080"
-EXTERNAL_RESOLUTION="${EXTERNAL_WIDTH}x${EXTERNAL_HEIGHT}"
-
 if [[ -n $WAYLAND_DISPLAY ]]; then
     ###########################################################################
     # WAYLAND
@@ -188,17 +180,17 @@ else
     # xrandr --output DVI-D-0 --mode 2560x1440 --rate 59.95 --scale 1.5
 
     setup_first() {
-        local args=(--output "$1" --auto)
+        local args=(--output "$1" --preferred)
         if [[ -n $2 ]]; then
             args+=(--output "$2" --off)
         fi
         run xrandr "${args[@]}"
     }
     setup_second() {
-        run xrandr --output "$2" --mode "$EXTERNAL_RESOLUTION" --primary --output "$1" --off
+        run xrandr --output "$2" --preferred --primary --output "$1" --off
     }
     setup_extend() {
-        run xrandr --output "$2" --mode "$EXTERNAL_RESOLUTION" --right-of "$1" --output "$1" --auto
+        run xrandr --output "$2" --preferred --right-of "$1" --output "$1" --preferred
     }
     setup_duplicate() {
         local first_mode second_mode
@@ -294,8 +286,6 @@ if [ "$MODE" = "--first" ]; then
 elif [ "$MODE" = "--second" ]; then
     # Enable second monitor and make it primary, disable first monitor
     setup_second "$first_output" "$second_output"
-    # TODO: XORG: when first and second monitor have different resolutions,
-    # don't use auto, use their resolution instead; problem found in awesomewm
 elif [ "$MODE" = "--extend" ]; then
     # Enable dual monitor setup, primary is the monitor, which was primary before
     setup_extend "$first_output" "$second_output"
