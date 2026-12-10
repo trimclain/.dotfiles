@@ -175,8 +175,12 @@ else
     ###########################################################################
     ensure_installed xrandr
 
-    # Get info from xrandr
-    connectedOutputs=$(xrandr | awk '$2 == "connected"{print $1}')
+    xrandr_args=()
+    if [[ $MODE == --duplicate ]]; then
+        xrandr_args+=(--verbose)
+    fi
+    xrandr_state=$(LC_ALL=C xrandr "${xrandr_args[@]}") || exit 1
+    connectedOutputs=$(awk '/^[^[:space:]]/ && $2 == "connected" { print $1 }' <<< "$xrandr_state")
     # Get the number of enabled monitors:
     # number=$(xrandr --listmonitors | grep Monitors | awk '{print $NF}')
 
@@ -197,7 +201,48 @@ else
         run xrandr --output "$2" --mode "$EXTERNAL_RESOLUTION" --right-of "$1" --output "$1" --auto
     }
     setup_duplicate() {
-        run xrandr --output "$2" --same-as "$1" --auto
+        local first_mode second_mode
+        # Match dimensions because mode names and refresh rates can differ.
+        if ! read -r first_mode second_mode < <(
+            awk -v first="$1" -v second="$2" '
+                /^[^[:space:]]/ { output = $1; mode = ""; next }
+                output != first && output != second { next }
+                match($0, /\(0x[[:xdigit:]]+\)[[:space:]]+[0-9.]+MHz([[:space:]]+[^[:space:]()]+)*[[:space:]]*$/) {
+                    metadata = substr($0, RSTART + 1)
+                    mode = metadata
+                    sub(/\).*/, "", mode)
+                    current = metadata ~ /[[:space:]]\*current([[:space:]]|$)/
+                }
+                $1 == "h:" && $2 == "width" { width = $3 }
+                mode && $1 == "v:" && $2 == "height" {
+                    size = width "x" $3
+                    pixels[size] = width * $3
+                    if (!((output, size) in modes) || current)
+                        modes[output, size] = mode
+                    if (output == first && current)
+                        current_size = size
+                }
+                END {
+                    for (size in pixels) {
+                        if (!((first, size) in modes) || !((second, size) in modes))
+                            continue
+                        if (size == current_size) {
+                            best = size
+                            break
+                        }
+                        if (pixels[size] > pixels[best] || (pixels[size] == pixels[best] && size > best))
+                            best = size
+                    }
+                    if (best)
+                        print modes[first, best], modes[second, best]
+                }
+            ' <<< "$xrandr_state"
+        ); then
+            printf 'Error: %s and %s have no shared resolution\n' "$1" "$2" >&2
+            return 1
+        fi
+
+        run xrandr --output "$1" --mode "$first_mode" --output "$2" --mode "$second_mode" --same-as "$1"
     }
 fi
 
@@ -254,8 +299,6 @@ elif [ "$MODE" = "--second" ]; then
 elif [ "$MODE" = "--extend" ]; then
     # Enable dual monitor setup, primary is the monitor, which was primary before
     setup_extend "$first_output" "$second_output"
-    # TODO: XORG: when duplicating monitors with different resolutions,
-    # using auto also doesn't work.
 elif [ "$MODE" = "--duplicate" ]; then
     # Enable duplicate monitor setup
     setup_duplicate "$first_output" "$second_output"
