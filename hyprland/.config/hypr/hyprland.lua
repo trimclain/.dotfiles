@@ -18,8 +18,6 @@
 
 -- {{{ Helper Functions
 
---- safely wrap a Lua value as a single-quoted string for use in a Unix shell command
-
 --- Quote a value for safe use in a POSIX shell command
 ---@param value any the value to quote (will be converted to a string)
 ---@return string value_str single-quoted, shell-safe representation of the value
@@ -83,9 +81,6 @@ hl.env("XCURSOR_THEME", cursorTheme)
 hl.env("HYPRCURSOR_SIZE", cursorSize)
 hl.env("HYPRCURSOR_THEME", cursorTheme)
 
--- TODO: move nvidia variables here
--- https://wiki.hypr.land/nvidia/
-
 -- }}}
 
 -- {{{ General
@@ -108,7 +103,7 @@ hl.config({
         -- Enable resizing windows by clicking and dragging on borders and gaps
         resize_on_border = true, -- false
 
-        -- Please see https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
+        -- See https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
         allow_tearing = false,
 
         -- layout = "master", -- "dwindle"
