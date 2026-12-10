@@ -14,15 +14,16 @@ PanelWindow {
 
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
     readonly property var workspace: monitor?.activeWorkspace
-    readonly property string layout: workspace?.lastIpcObject.tiledLayout ?? "dwindle"
+    readonly property string reportedLayout: workspace?.lastIpcObject.tiledLayout ?? ""
+    property string layout: reportedLayout || "dwindle"
     readonly property bool compact: width < 1920
     readonly property list<string> layouts: ["dwindle", "master", "scrolling"]
 
     function cycleLayout(steps: int): void {
-        if (!workspace || layoutChange.running)
+        if (!reportedLayout || layoutChange.running)
             return;
 
-        const index = layouts.indexOf(layout);
+        const index = layouts.indexOf(reportedLayout);
         const next = layouts[(index + steps + layouts.length) % layouts.length];
         layoutChange.exec(["hyprctl", "eval", 'hl.workspace_rule({ workspace = "' + workspace.id + '", layout = "' + next + '" })']);
     }
@@ -32,6 +33,12 @@ PanelWindow {
     anchors.top: true
     implicitHeight: 32
     color: Theme.background
+
+    // Keep the last icon while Hyprland populates the new workspace's layout.
+    onReportedLayoutChanged: {
+        if (reportedLayout)
+            layout = reportedLayout;
+    }
 
     Process {
         id: layoutChange
