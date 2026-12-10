@@ -1,3 +1,14 @@
+/*
+System Requirements:
+  - Quickshell, Hyprland with Lua config, and hyprctl (hyprland)
+  - Optional: pavucontrol for the audio mixer
+  - Optional: notify-send (libnotify) and a notification daemon for the Compose-key reminder
+  - Optional: nmcli (networkmanager) for toggling Wi-Fi
+  - Optional: nm-connection-editor and NetworkManager for editing connections
+  - Optional: rofi for the application launcher
+  - Optional: this repo's ~/.local/bin/powermenu for power actions
+*/
+
 import QtQuick
 import qs
 import Quickshell

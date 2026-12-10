@@ -1,5 +1,11 @@
 pragma Singleton
 
+/*
+System Requirements:
+  - Quickshell and Qt Quick (qt6-declarative)
+  - Maple Mono NF for the configured font and Nerd Font glyphs
+*/
+
 import QtQuick
 import Quickshell
 

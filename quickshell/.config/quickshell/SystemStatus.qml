@@ -1,3 +1,16 @@
+/*
+System Requirements:
+  - Quickshell and hyprctl (hyprland) for keyboard and submap status
+  - brightnessctl and udevadm (systemd) for backlight status and controls
+  - PipeWire and a session manager such as WirePlumber for volume and mute
+  - Optional: pactl (libpulse) with a PulseAudio-compatible server such as pipewire-pulse
+    for detecting the active audio port
+  - bash, ip (iproute2), and awk (gawk on Arch) for network status
+  - Optional: nmcli (networkmanager) for Wi-Fi connection names and events
+  - Optional: kitty or $TERMINAL, with btop, htop, or top (procps-ng), for the system monitor
+  - Optional: UPower for battery status
+*/
+
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland

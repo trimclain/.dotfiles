@@ -1,5 +1,12 @@
 //@ pragma UseQApplication
 
+/*
+System Requirements:
+  - Quickshell with Qt 6 Wayland support (qt6-wayland)
+  - Hyprland for workspace and keyboard integration
+  - Optional: this repo's monitor-layout script for primary-output selection
+*/
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
