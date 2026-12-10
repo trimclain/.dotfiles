@@ -18,6 +18,7 @@ Scope {
     property string networkKind: ""
     property string networkLabel: ""
     property string keyboardLayout: ""
+    property string submap: ""
     property string audioPort: ""
     property real memoryGiB: -1
     property int memoryPercent: 0
@@ -146,13 +147,28 @@ Scope {
         }
     }
 
+    Process {
+        id: submapQuery
+        command: ["hyprctl", "submap"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const name = text.trim();
+                status.submap = name === "default" ? "" : name;
+            }
+        }
+    }
+
     Connections {
         target: Hyprland
         function onRawEvent(event) {
             if (event.name === "activelayout" || event.name === "configreloaded")
                 keyboardRefresh.restart();
-            if (event.name === "configreloaded")
+            if (event.name === "configreloaded") {
                 Hyprland.refreshWorkspaces();
+                submapQuery.running = true;
+            } else if (event.name === "submap") {
+                status.submap = event.data;
+            }
         }
     }
 
@@ -187,7 +203,9 @@ Scope {
     }
 
     Component.onCompleted: {
-        if (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE"))
+        if (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")) {
             keyboardRefresh.start();
+            submapQuery.running = true;
+        }
     }
 }

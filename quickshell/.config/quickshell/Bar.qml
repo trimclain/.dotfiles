@@ -71,6 +71,11 @@ PanelWindow {
                 fillMode: Image.PreserveAspectFit
             }
         }
+
+        Pill {
+            visible: bar.status.submap !== ""
+            text: bar.status.submap
+        }
     }
 
     CalendarPopup {
