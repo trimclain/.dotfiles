@@ -2,13 +2,29 @@
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 ShellRoot {
     id: root
 
-    // Prefer the external display, as in the Waybar launcher.
-    readonly property var primaryScreen: Quickshell.screens.find(screen => !/^(eDP|LVDS|DSI)/.test(screen.name))
-                                          ?? Quickshell.screens[0]
+    readonly property var primaryScreen: {
+        const screens = Quickshell.screens;
+        const preferred = primaryOutput.text().trim();
+        const first = screens.find(screen => /^(eDP|LVDS|DSI)/.test(screen.name)) ?? screens[0];
+        return screens.find(screen => screen.name === preferred) ?? first;
+    }
+
+    FileView {
+        id: primaryOutput
+        path: {
+            const runtime = Quickshell.env("XDG_RUNTIME_DIR");
+            const instance = Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE");
+            return runtime && instance ? runtime + "/hypr/" + instance + "/monitor-layout-primary" : "";
+        }
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+    }
 
     SystemClock {
         id: clock

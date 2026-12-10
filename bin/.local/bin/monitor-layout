@@ -17,8 +17,8 @@ case "$MODE" in
         print_usage
         cat << 'EOF'
 
-  --first       Enable the first display and disable the second if present.
-  --second      Enable the second display and disable the first.
+  --first       Make the first display primary and disable the second if present.
+  --second      Make the second display primary and disable the first.
   --extend      Extend the desktop across both displays.
   --duplicate   Mirror the desktop across both displays.
   --startup     Use the second display at startup when available.
@@ -84,6 +84,12 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
         fi
         connectedOutputs=$(awk '$1 == "Monitor" { print $2 }' <<< "$hyprland_monitors")
 
+        primary_file="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/monitor-layout-primary"
+        remembered_primary=
+        if [[ -r $primary_file ]]; then
+            IFS= read -r remembered_primary < "$primary_file"
+        fi
+
         run_hyprctl() {
             if [[ "$DRY_RUN" == "true" ]]; then
                 run hyprctl "$@"
@@ -124,31 +130,52 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
             printf 'Error: could not confirm active Hyprland displays: %s\n' "$*" >&2
             return 1
         }
+        remember_primary_output() {
+            if [[ "$DRY_RUN" == "true" || "$1" == "$remembered_primary" ]]; then
+                return 0
+            fi
+
+            local temp_file
+            temp_file=$(mktemp "$primary_file.XXXXXX") || return
+            if ! printf '%s\n' "$1" > "$temp_file" || ! mv -fT -- "$temp_file" "$primary_file"; then
+                rm -f -- "$temp_file"
+                printf 'Error: could not remember primary display %s\n' "$1" >&2
+                return 1
+            fi
+        }
 
         setup_first() {
             enable_lua_output "$1" || return
+            verify_active_outputs "$1" || return
             if [[ -n $2 ]]; then
-                verify_active_outputs "$1" || return
-                run_hyprctl eval "hl.monitor({ output = '$2', disabled = true })"
+                run_hyprctl eval "hl.monitor({ output = '$2', disabled = true })" || return
             fi
+            remember_primary_output "$1"
         }
         setup_second() {
             enable_lua_output "$2" || return
             verify_active_outputs "$2" || return
             run_hyprctl eval "hl.monitor({ output = '$1', disabled = true })" || return
             if [[ "$3" == "--startup" ]]; then
-                run_hyprctl dispatch "hl.dsp.focus({ workspace = 1 })"
+                run_hyprctl dispatch "hl.dsp.focus({ workspace = 1 })" || return
             fi
+            remember_primary_output "$2"
         }
         setup_extend() {
             enable_lua_output "$1" 0x0 || return
             enable_lua_output "$2" auto-right || return
             verify_active_outputs "$1" "$2" || return
 
+            local primary=$1 secondary=$2
+            if [[ $remembered_primary == "$2" ]]; then
+                primary=$2
+                secondary=$1
+            fi
+
             run_hyprctl eval "
                 local targets = {}
                 for id = 1, 9 do
-                    local monitor = id <= 6 and '$2' or '$1'
+                    local monitor = id <= 6 and '$primary' or '$secondary'
                     targets[id] = monitor
                     hl.workspace_rule({ workspace = tostring(id), monitor = monitor, default = id == 1 or id == 7 })
                 end
@@ -161,7 +188,10 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
                         assert(result.ok, result.error)
                     end
                 end
-            "
+            " || return
+            if [[ -z $remembered_primary ]]; then
+                remember_primary_output "$primary"
+            fi
         }
         setup_duplicate() {
             enable_lua_output "$2" || return
@@ -187,7 +217,7 @@ else
     connectedOutputs=$(awk '/^[^[:space:]]/ && $2 == "connected" { print $1 }' <<< "$xrandr_state")
 
     setup_first() {
-        local args=(--output "$1" --preferred)
+        local args=(--output "$1" --preferred --primary)
         if [[ -n $2 ]]; then
             args+=(--output "$2" --off)
         fi
@@ -197,7 +227,13 @@ else
         run xrandr --output "$2" --preferred --primary --output "$1" --off
     }
     setup_extend() {
-        run xrandr --output "$2" --preferred --right-of "$1" --output "$1" --preferred
+        local args=(--output "$2" --preferred --right-of "$1" --output "$1" --preferred)
+        local primary
+        primary=$(awk '/^[^[:space:]]+ (connected|disconnected|unknown connection) primary([[:space:]]|$)/ { print $1; exit }' <<< "$xrandr_state")
+        if [[ -z $primary ]]; then
+            args+=(--primary)
+        fi
+        run xrandr "${args[@]}"
     }
     setup_duplicate() {
         local first_mode second_mode
@@ -261,10 +297,14 @@ for display in "${monitors[@]}"; do
     esac
 done
 for display in "${monitors[@]}"; do
-    if [[ $display != "$first_output" ]]; then
+    if [[ $display == "$first_output" ]]; then
+        continue
+    fi
+    if [[ $MODE == --extend && $display == "${remembered_primary:-}" ]]; then
         second_output=$display
         break
     fi
+    second_output=${second_output:-$display}
 done
 
 if [[ -z $second_output ]]; then
@@ -288,13 +328,13 @@ if [[ "$DRY_RUN" == "true" ]]; then
 fi
 
 if [ "$MODE" = "--first" ]; then
-    # Enable first monitor, turn off second one
+    # Enable first monitor and make it primary, disable second monitor
     setup_first "$first_output" "$second_output"
 elif [ "$MODE" = "--second" ]; then
     # Enable second monitor and make it primary, disable first monitor
     setup_second "$first_output" "$second_output"
 elif [ "$MODE" = "--extend" ]; then
-    # Enable dual monitor setup, primary is the monitor, which was primary before
+    # Keep the primary designation, or establish the first output as the default.
     setup_extend "$first_output" "$second_output"
 elif [ "$MODE" = "--duplicate" ]; then
     # Enable duplicate monitor setup
