@@ -123,14 +123,63 @@ Scope {
 
     Process {
         id: network
+        property bool refreshPending: false
         command: ["bash", "network-status"]
         workingDirectory: Quickshell.shellDir
+        onExited: {
+            if (refreshPending) {
+                refreshPending = false;
+                networkRefresh.start();
+            }
+        }
         stdout: StdioCollector {
             onStreamFinished: {
                 const newline = text.indexOf("\n");
                 status.networkKind = newline < 0 ? "" : text.slice(0, newline);
                 status.networkLabel = newline < 0 ? "" : text.slice(newline + 1).trim();
             }
+        }
+    }
+
+    Process {
+        id: networkLinkEvents
+        command: ["ip", "-4", "-o", "monitor", "link", "address"]
+        running: true
+        onStarted: networkRefresh.start()
+        onExited: networkRetry.start()
+        stdout: SplitParser {
+            onRead: networkRefresh.start()
+        }
+    }
+
+    Process {
+        id: networkManagerEvents
+        command: ["nmcli", "monitor"]
+        running: true
+        onStarted: networkRefresh.start()
+        onExited: networkRetry.start()
+        stdout: SplitParser {
+            onRead: networkRefresh.start()
+        }
+    }
+
+    Timer {
+        id: networkRefresh
+        interval: 50
+        onTriggered: {
+            if (network.running)
+                network.refreshPending = true;
+            else
+                network.running = true;
+        }
+    }
+
+    Timer {
+        id: networkRetry
+        interval: 2000
+        onTriggered: {
+            networkLinkEvents.running = true;
+            networkManagerEvents.running = true;
         }
     }
 
@@ -242,14 +291,6 @@ Scope {
             memory.reload();
             thermal.reload();
         }
-    }
-
-    Timer {
-        interval: 2000
-        repeat: true
-        running: true
-        triggeredOnStart: true
-        onTriggered: network.running = true
     }
 
     Component.onCompleted: {
