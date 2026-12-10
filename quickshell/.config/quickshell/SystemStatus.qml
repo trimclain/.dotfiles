@@ -28,7 +28,7 @@ Scope {
     onSinkNameChanged: {
         audioPort = "";
         if (sinkName)
-            audioPorts.running = true;
+            audioPortRefresh.start();
     }
 
     function adjustBrightness(steps: int): void {
@@ -146,6 +146,39 @@ Scope {
     }
 
     Process {
+        id: audioPortEvents
+        command: ["env", "LC_ALL=C", "pactl", "subscribe"]
+        running: true
+        onStarted: audioPortRefresh.start()
+        onExited: audioPortRetry.start()
+        stdout: SplitParser {
+            onRead: line => {
+                if (/^Event '[^']+' on (sink|server|card) #/.test(line))
+                    audioPortRefresh.start();
+            }
+        }
+    }
+
+    Timer {
+        id: audioPortRefresh
+        interval: 50
+        onTriggered: {
+            if (!status.sinkName)
+                return;
+            if (audioPorts.running)
+                restart();
+            else
+                audioPorts.running = true;
+        }
+    }
+
+    Timer {
+        id: audioPortRetry
+        interval: 2000
+        onTriggered: audioPortEvents.running = true
+    }
+
+    Process {
         id: keyboard
         command: ["hyprctl", "-j", "devices"]
         stdout: StdioCollector {
@@ -216,11 +249,7 @@ Scope {
         repeat: true
         running: true
         triggeredOnStart: true
-        onTriggered: {
-            network.running = true;
-            if (status.sinkName)
-                audioPorts.running = true;
-        }
+        onTriggered: network.running = true
     }
 
     Component.onCompleted: {
