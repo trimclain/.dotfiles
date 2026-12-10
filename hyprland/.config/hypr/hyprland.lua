@@ -674,16 +674,13 @@ hl.config({
 -- Monitor Layout (runs on every config reload due to how it works)
 hl.exec_cmd("~/.local/bin/monitor-layout --startup")
 
--- Status Bar (runs on every config reload to restart IPC for hypr/workspaces)
-hl.exec_cmd("~/.config/waybar/launch.sh")
-
 -- put former exec-once commands inside the func and former exec commands outside
 hl.on("hyprland.start", function()
     -- Notification Manager
     hl.exec_cmd("dunst")
 
     -- Network Manager
-    hl.exec_cmd("nm-applet")
+    hl.exec_cmd("nm-applet --indicator")
 
     -- Authentification Agent for GUI sudo popups
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
@@ -691,8 +688,8 @@ hl.on("hyprland.start", function()
     -- Monitor Layout (have to duplicate since hyprland ignores anything outside this function during startup)
     hl.exec_cmd("~/.local/bin/monitor-layout --startup")
 
-    -- Status Bar (have to duplicate since hyprland ignores anything outside this function during startup)
-    hl.exec_cmd("~/.config/waybar/launch.sh")
+    -- Status Bar
+    hl.exec_cmd("qs --no-duplicate")
 
     -- Wallpaper
     hl.exec_cmd("waypaper --backend swaybg --restore")

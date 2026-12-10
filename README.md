@@ -23,7 +23,7 @@
                 </tr>
                 <tr>
                     <td>Status Bar</td>
-                    <td><a href="https://github.com/Alexays/Waybar">Waybar</a></td>
+                    <td><a href="https://quickshell.org/">Quickshell</a></td>
                 </tr>
                 <tr>
                     <td>Terminal</td>

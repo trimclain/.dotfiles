@@ -360,8 +360,8 @@ hyprland: ## Install Hyprland with all dependencies
 	$(INSTALL) qt5-wayland qt6-wayland
 	@# Post Install Apps
 	$(INSTALL) wl-clipboard dunst rofi
-	@# Statusbar,
-	$(INSTALL) waybar
+	@# Status bar
+	$(INSTALL) quickshell upower
 	@# Core Utils:
 	@# - hyprlock (screen locker)
 	@# - hypridle (idle manager)
