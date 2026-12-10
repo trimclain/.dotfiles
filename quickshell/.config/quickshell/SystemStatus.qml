@@ -96,7 +96,28 @@ Scope {
         id: brightnessChange
         onExited: {
             status.writeBrightness();
-            brightnessRead.running = true;
+        }
+    }
+
+    Process {
+        command: ["udevadm", "monitor", "--kernel", "--subsystem-match=backlight"]
+        running: true
+        stdout: SplitParser {
+            onRead: line => {
+                if (/^KERNEL\[.*\]\s+(change|add|remove)\s/.test(line))
+                    brightnessRefresh.start();
+            }
+        }
+    }
+
+    Timer {
+        id: brightnessRefresh
+        interval: 25
+        onTriggered: {
+            if (brightnessRead.running)
+                restart();
+            else
+                brightnessRead.running = true;
         }
     }
 
@@ -187,7 +208,6 @@ Scope {
         onTriggered: {
             memory.reload();
             thermal.reload();
-            brightnessRead.running = true;
         }
     }
 
@@ -204,6 +224,7 @@ Scope {
     }
 
     Component.onCompleted: {
+        brightnessRead.running = true;
         if (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")) {
             keyboardRefresh.start();
             submapQuery.running = true;
