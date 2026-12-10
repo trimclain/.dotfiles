@@ -41,19 +41,6 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
 
         hyprland_config_provider=$(hyprctl status | awk '$1 == "configProvider:"{print $2}')
 
-        setup_first() {
-            if [[ "$hyprland_config_provider" == "lua" ]]; then
-                run hyprctl eval "hl.monitor({ output = '$1', mode = 'preferred', position = 'auto', scale = 'auto', disabled = false })" || return
-                if [[ -n $2 ]]; then
-                    run hyprctl eval "hl.monitor({ output = '$2', disabled = true })"
-                fi
-            else
-                run hyprctl keyword monitor "$1,preferred,auto,auto" || return
-                if [[ -n $2 ]]; then
-                    run hyprctl keyword monitor "$2,disable"
-                fi
-            fi
-        }
         run_hyprctl() {
             if [[ "$DRY_RUN" == "true" ]]; then
                 run hyprctl "$@"
@@ -66,6 +53,9 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
                 return 1
             fi
         }
+        enable_lua_output() {
+            run_hyprctl eval "hl.monitor({ output = '$1', mode = 'preferred', position = '${2:-auto}', scale = 'auto', disabled = false, mirror = '${3:-}' })"
+        }
         verify_active_output() {
             if [[ "$DRY_RUN" == "true" ]]; then
                 run hyprctl monitors
@@ -76,7 +66,11 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
             # Give Hyprland time to apply the monitor rule.
             for attempt in {1..5}; do
                 active_monitors=$(hyprctl monitors) || break
-                if awk -v output="$1" '$1 == "Monitor" && $2 == output { found = 1 } END { exit !found }' <<< "$active_monitors"; then
+                if awk -v output="$1" '
+                    $1 == "Monitor" { selected = ($2 == output); if (selected) active = 1 }
+                    selected && $1 == "mirrorOf:" && $2 != "none" { active = 0 }
+                    END { exit !active }
+                ' <<< "$active_monitors"; then
                     return 0
                 fi
                 if [[ $attempt != 5 ]]; then
@@ -87,19 +81,33 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
             printf 'Error: could not confirm Hyprland display %s is active\n' "$1" >&2
             return 1
         }
-        setup_second() {
-            local -a enable disable focus
+
+        setup_first() {
             if [[ "$hyprland_config_provider" == "lua" ]]; then
-                enable=(eval "hl.monitor({ output = '$2', mode = 'preferred', position = 'auto', scale = 'auto', disabled = false })")
+                enable_lua_output "$1" || return
+                if [[ -n $2 ]]; then
+                    verify_active_output "$1" || return
+                    run_hyprctl eval "hl.monitor({ output = '$2', disabled = true })"
+                fi
+            else
+                run hyprctl keyword monitor "$1,preferred,auto,auto" || return
+                if [[ -n $2 ]]; then
+                    run hyprctl keyword monitor "$2,disable"
+                fi
+            fi
+        }
+        setup_second() {
+            local -a disable focus
+            if [[ "$hyprland_config_provider" == "lua" ]]; then
+                enable_lua_output "$2" || return
                 disable=(eval "hl.monitor({ output = '$1', disabled = true })")
                 focus=(dispatch "hl.dsp.focus({ workspace = 1 })")
             else
-                enable=(keyword monitor "$2,preferred,auto,auto")
+                run_hyprctl keyword monitor "$2,preferred,auto,auto" || return
                 disable=(keyword monitor "$1,disable")
                 focus=(dispatch workspace 1)
             fi
 
-            run_hyprctl "${enable[@]}" || return
             verify_active_output "$2" || return
             run_hyprctl "${disable[@]}" || return
             if [[ "$3" == "--startup" ]]; then
@@ -108,8 +116,9 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
         }
         setup_extend() {
             if [[ "$hyprland_config_provider" == "lua" ]]; then
-                run hyprctl eval "hl.monitor({ output = '$1', mode = 'preferred', position = '0x0', scale = 'auto', disabled = false })"
-                run hyprctl eval "hl.monitor({ output = '$2', mode = 'preferred', position = 'auto-right', scale = 'auto', disabled = false })"
+                enable_lua_output "$1" 0x0 || return
+                enable_lua_output "$2" auto-right || return
+                verify_active_output "$1" || return
 
                 run hyprctl eval "hl.workspace_rule({ workspace = '1', monitor = '$2', default = true })"
                 run hyprctl eval "hl.workspace_rule({ workspace = '2', monitor = '$2', default = true })"
@@ -151,7 +160,9 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
         }
         setup_duplicate() {
             if [[ "$hyprland_config_provider" == "lua" ]]; then
-                notify-send "Not implemented yet"
+                enable_lua_output "$2" || return
+                verify_active_output "$2" || return
+                enable_lua_output "$1" auto "$2"
             else
                 run hyprctl keyword monitor "$1, preferred, auto, 1, mirror, $2"
             fi
@@ -247,7 +258,7 @@ first_output=${monitors[0]}
 second_output=
 for display in "${monitors[@]}"; do
     case "$display" in
-        eDP*|LVDS*|DSI*)
+        eDP* | LVDS* | DSI*)
             first_output=$display
             break
             ;;
@@ -269,7 +280,7 @@ if [[ -z $second_output ]]; then
                 exit 1
             fi
             ;;
-        --second|--extend|--duplicate)
+        --second | --extend | --duplicate)
             echo "Error: $MODE requires two connected displays" >&2
             exit 1
             ;;
