@@ -545,8 +545,8 @@ end
 ---------------
 -- Switch between monitors
 -- See https://wiki.hypr.land/configuring/core/dispatchers/#general
--- hl.bind(mainMod .. "+ period", hl.dsp.focus({ moinitor = "+1" }))
--- hl.bind(mainMod .. "+ comma", hl.dsp.focus({ moinitor = "-1" }))
+hl.bind(mainMod .. " + period", hl.dsp.focus({ monitor = "+1" }))
+hl.bind(mainMod .. " + comma", hl.dsp.focus({ monitor = "-1" }))
 
 ---------------
 --- SUBMAPS ---
