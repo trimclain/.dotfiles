@@ -506,10 +506,10 @@ hl.bind(mainMod .. "+ SHIFT + J", hl.dsp.window.move({ direction = "down" }))
 -- Resize windows
 -- hl.bind(mainMod .. "+ MINUS", hl.dsp.window.resize({ -40, 0 }))
 -- hl.bind(mainMod .. "+ EQUAL", hl.dsp.window.resize({ 40, 0 }))
-hl.bind(mainMod .. "+ left", hl.dsp.window.resize({ x = -40, y = 0 }))
-hl.bind(mainMod .. "+ right", hl.dsp.window.resize({ x = 40, y = 0 }))
-hl.bind(mainMod .. "+ CTRL + h", hl.dsp.window.resize({ x = -40, y = 0 }))
-hl.bind(mainMod .. "+ CTRL + l", hl.dsp.window.resize({ x = 40, y = 0 }))
+hl.bind(mainMod .. "+ left", hl.dsp.window.resize({ x = -40, y = 0, relative = true }))
+hl.bind(mainMod .. "+ right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }))
+hl.bind(mainMod .. "+ CTRL + h", hl.dsp.window.resize({ x = -40, y = 0, relative = true }))
+hl.bind(mainMod .. "+ CTRL + l", hl.dsp.window.resize({ x = 40, y = 0, relative = true }))
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.config({
