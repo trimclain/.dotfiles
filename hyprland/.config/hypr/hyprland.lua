@@ -253,9 +253,14 @@ hl.config({
 
         -- 0 -> cursor movement will not change focus
         -- 1 -> cursor movement will always change focus to the window under the cursor (default)
-        -- 2 -> cursor focus will be detached from keyboard focus. Clicking on a window will move keyboard focus to that window
-        -- 3 -> cursor focus will be completely separate from keyboard focus. Clicking on a window will not change keyboard focus
-        follow_mouse = 0,
+        -- 2 -> cursor focus will be detached from keyboard focus; clicking on a window will move keyboard focus to that window
+        -- 3 -> cursor focus will be completely separate from keyboard focus; clicking on a window will not change keyboard focus
+        follow_mouse = 2,
+
+        -- 0 -> disable hover-focus overrides so follow_mouse = 0 also applies across tiled/floating boundaries
+        -- 1 -> focus follows the cursor between tiled and floating windows (default)
+        -- 2 -> also focus follows the cursor between floating windows
+        float_switch_override_focus = 0,
 
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
