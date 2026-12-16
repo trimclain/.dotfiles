@@ -342,12 +342,6 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name = "make-telegram-float",
-    match = { class = "org.telegram.desktop" },
-    float = true,
-})
-
-hl.window_rule({
     -- Ignore maximize requests from all apps. You'll probably like this.
     name = "suppress-maximize-events",
     match = { class = ".*" },
