@@ -505,16 +505,101 @@ hl.bind(mainMod .. "+ SHIFT + K", hl.dsp.window.move({ direction = "up" }))
 hl.bind(mainMod .. "+ SHIFT + J", hl.dsp.window.move({ direction = "down" }))
 
 -- Scrolling Layout
--- hl.bind(mainMod .. " + period", hl.dsp.layout("move +col"))
--- hl.bind(mainMod .. " + comma", hl.dsp.layout("swapcol l"))
+local function scrollingAction(message, fallback)
+    return function()
+        local window = hl.get_active_window()
+        if window and not window.floating and window.workspace and window.workspace.tiled_layout == "scrolling" then
+            hl.dispatch(hl.dsp.layout(message))
+        elseif fallback then
+            hl.dispatch(fallback)
+        end
+    end
+end
+
+local function scrollingEdgeAction(message, wrapOption)
+    return function()
+        local window = hl.get_active_window()
+        if not window or window.floating or not window.workspace or window.workspace.tiled_layout ~= "scrolling" then
+            return
+        end
+
+        -- Stop at the edge, then restore the user's wrapping preference even if a dispatch fails.
+        local wrap = hl.get_config("scrolling." .. wrapOption)
+        hl.config({ scrolling = { [wrapOption] = false } })
+        local ok, err = pcall(function()
+            -- The window count bounds the number of columns, including stacked windows.
+            for _ = 1, window.workspace.windows do
+                hl.dispatch(hl.dsp.layout(message))
+            end
+        end)
+        hl.config({ scrolling = { [wrapOption] = wrap } })
+        if not ok then
+            error(err)
+        end
+    end
+end
+
+hl.bind(mainMod .. " + C", scrollingAction("center"), { description = "Center scrolling column" })
+hl.bind(
+    mainMod .. " + Home",
+    scrollingEdgeAction("focus l", "wrap_focus"),
+    { description = "Focus first scrolling column" }
+)
+hl.bind(
+    mainMod .. " + End",
+    scrollingEdgeAction("focus r", "wrap_focus"),
+    { description = "Focus last scrolling column" }
+)
+hl.bind(
+    mainMod .. " + CTRL + Home",
+    scrollingEdgeAction("swapcol l", "wrap_swapcol"),
+    { description = "Move scrolling column to first position" }
+)
+hl.bind(
+    mainMod .. " + CTRL + End",
+    scrollingEdgeAction("swapcol r", "wrap_swapcol"),
+    { description = "Move scrolling column to last position" }
+)
+hl.bind(
+    mainMod .. " + bracketleft",
+    scrollingAction("consume_or_expel prev"),
+    { description = "Combine or split window into left column" }
+)
+hl.bind(
+    mainMod .. " + bracketright",
+    scrollingAction("consume_or_expel next"),
+    { description = "Combine or split window into right column" }
+)
+hl.bind(mainMod .. " + CTRL + R", scrollingAction("colresize +conf"), { description = "Next scrolling column width" })
+hl.bind(
+    mainMod .. " + CTRL + SHIFT + R",
+    scrollingAction("colresize -conf"),
+    { description = "Previous scrolling column width" }
+)
 
 -- Resize windows
--- hl.bind(mainMod .. "+ MINUS", hl.dsp.window.resize({ -40, 0 }))
--- hl.bind(mainMod .. "+ EQUAL", hl.dsp.window.resize({ 40, 0 }))
+hl.bind(
+    mainMod .. " + MINUS",
+    scrollingAction("colresize -0.1", hl.dsp.window.resize({ x = -40, y = 0, relative = true })),
+    { description = "Decrease column or window width" }
+)
+hl.bind(
+    mainMod .. " + EQUAL",
+    scrollingAction("colresize +0.1", hl.dsp.window.resize({ x = 40, y = 0, relative = true })),
+    { description = "Increase column or window width" }
+)
 hl.bind(mainMod .. "+ left", hl.dsp.window.resize({ x = -40, y = 0, relative = true }))
 hl.bind(mainMod .. "+ right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }))
-hl.bind(mainMod .. "+ CTRL + h", hl.dsp.window.resize({ x = -40, y = 0, relative = true }))
-hl.bind(mainMod .. "+ CTRL + l", hl.dsp.window.resize({ x = 40, y = 0, relative = true }))
+hl.bind(
+    mainMod .. " + CTRL + H",
+    scrollingAction("swapcol l", hl.dsp.window.resize({ x = -40, y = 0, relative = true })),
+    { description = "Move scrolling column left or decrease window width" }
+)
+hl.bind(
+    mainMod .. " + CTRL + L",
+    scrollingAction("swapcol r", hl.dsp.window.resize({ x = 40, y = 0, relative = true })),
+    { description = "Move scrolling column right or increase window width" }
+)
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.config({
