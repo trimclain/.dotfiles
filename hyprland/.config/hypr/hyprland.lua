@@ -690,6 +690,14 @@ hl.bind(
     hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "D", window = "class:^(discord|com\\.discordapp\\.Discord)$" })
 ) -- Toggle Deafen
 
+--- Handy
+-- Use Handy's CLI on Wayland: press once to record, again to transcribe.
+hl.bind(
+    "CTRL + SHIFT + G",
+    hl.dsp.exec_cmd("handy --toggle-transcription"),
+    { description = "Toggle Handy transcription" }
+)
+
 ----------------
 --- Switches ---
 ----------------
