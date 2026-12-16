@@ -828,6 +828,9 @@ hl.on("hyprland.start", function()
 
     -- Blue Light Manager
     -- hl.exec_cmd("hyprsunset")
+
+    -- Speech-to-text
+    -- hl.exec_cmd("handy --start-hidden")
 end)
 
 -- }}}
