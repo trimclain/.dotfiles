@@ -4,6 +4,7 @@ pragma Singleton
 System Requirements:
   - Quickshell and Qt Quick (qt6-declarative)
   - Maple Mono NF for the bar and calendar fonts and Nerd Font glyphs
+  - GeistMono Nerd Font Mono (Nerd Fonts: GeistMono) for launcher and power-menu text
   - BlexMono Nerd Font Mono (Nerd Fonts: IBMPlexMono) for notifications
 */
 
@@ -114,6 +115,41 @@ Singleton {
         readonly property int monthSpacing: 2
         readonly property int dayGridHeight: 104
         readonly property int dayCornerRadius: 5
+    }
+
+    readonly property QtObject menu: QtObject {
+        readonly property color background: theme.bar.background
+        readonly property color foreground: theme.palette.text
+        readonly property color muted: theme.palette.subtext0
+        readonly property color selected: theme.palette.surface0
+        readonly property color matchForeground: theme.palette.lavender
+        readonly property color border: theme.palette.accent
+        readonly property color backdrop: "#60000000"
+        readonly property string fontFamily: "GeistMono Nerd Font Mono"
+        readonly property int fontPixelSize: 16
+        readonly property int width: 450
+        readonly property int padding: 24
+        readonly property int rowHeight: 44
+        readonly property int visibleRows: 7
+        readonly property int cornerRadius: 10
+        readonly property int powerWidth: 480
+        readonly property int powerButtonHeight: 128
+        readonly property int powerButtonSpacing: 12
+        readonly property int powerButtonRadius: 12
+        readonly property int powerIconSize: 30
+        readonly property color powerButtonBackground: theme.palette.base
+        readonly property color suspendColor: theme.palette.lavender
+        readonly property color rebootColor: theme.palette.peach
+        readonly property color shutdownColor: theme.palette.red
+        // Search field matches the rofi input bar.
+        readonly property string searchFontFamily: fontFamily
+        readonly property color searchForeground: foreground
+        readonly property color searchIconForeground: background
+        readonly property int searchHeight: 38
+        readonly property int searchSpacing: 4
+        readonly property int searchCornerRadius: 8
+        // Executable and arguments used for Terminal=true desktop entries.
+        readonly property list<string> terminalCommand: [Quickshell.env("TERMINAL") || "kitty", "-e"]
     }
 
     // Notification settings match dunst/.config/dunst/dunstrc.

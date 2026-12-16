@@ -6,6 +6,7 @@ System Requirements:
   - Hyprland for workspace and keyboard integration
   - A session D-Bus connection for notifications and system tray integration
   - Maple Mono NF for the bar/calendar and BlexMono Nerd Font Mono for notifications
+  - GeistMono Nerd Font Mono for the launcher and power menu
   - notify-send (libnotify) for the volume, brightness, and Compose-key notifications
   - Optional: this repo's monitor-layout script for primary-output selection
 */
@@ -13,6 +14,7 @@ System Requirements:
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 ShellRoot {
     id: root
@@ -34,6 +36,31 @@ ShellRoot {
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
+    }
+
+    DesktopMenu {
+        id: desktopMenu
+    }
+
+    IpcHandler {
+        target: "launcher"
+        function toggleApps(): void {
+            desktopMenu.toggle(false, root.menuScreen(), false);
+        }
+        function togglePower(): void {
+            desktopMenu.toggle(true, root.menuScreen(), true);
+        }
+        function usageStats(): string {
+            return JSON.stringify({
+                path: Quickshell.statePath("launcher-usage.json"),
+                counts: desktopMenu.usageCounts
+            });
+        }
+    }
+
+    function menuScreen(): ShellScreen {
+        return Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
+            ?? root.primaryScreen;
     }
 
     SystemClock {
@@ -58,6 +85,8 @@ ShellRoot {
             primary: modelData === root.primaryScreen
             now: clock.date
             status: systemStatus
+            onAppsRequested: desktopMenu.toggle(false, screen, false)
+            onPowerRequested: desktopMenu.toggle(true, screen, false)
         }
     }
 }

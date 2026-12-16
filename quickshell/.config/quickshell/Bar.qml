@@ -5,8 +5,7 @@ System Requirements:
   - Optional: notify-send (libnotify) for the Compose-key reminder
   - Optional: nmcli (networkmanager) for toggling Wi-Fi
   - Optional: nm-connection-editor and NetworkManager for editing connections
-  - Optional: rofi for the application launcher
-  - Optional: this repo's ~/.local/bin/powermenu for power actions
+  - systemctl (systemd) for power actions
 */
 
 import QtQuick
@@ -18,6 +17,9 @@ import Quickshell.Services.UPower
 
 PanelWindow {
     id: bar
+
+    signal appsRequested()
+    signal powerRequested()
 
     required property bool primary
     required property date now
@@ -215,9 +217,9 @@ PanelWindow {
                 help: "Left click: Power menu\nRight click: Application launcher"
                 onPressedButton: button => {
                     if (button === Qt.LeftButton)
-                        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/powermenu", "--use-powertheme"]);
+                        bar.powerRequested();
                     else if (button === Qt.RightButton)
-                        Quickshell.execDetached(["rofi", "-show", "drun"]);
+                        bar.appsRequested();
                 }
             }
         }

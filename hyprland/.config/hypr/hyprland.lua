@@ -437,12 +437,11 @@ hl.bind(
     hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
 )
 
--- TODO: try hyprlauncher?
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("rofi -show drun"))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("rofi -show run"))
+-- Application launcher
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs ipc call launcher toggleApps"))
 
--- TODO: add the if exists run from awesomewm
-hl.bind(mainMod .. " + 0", hl.dsp.exec_cmd("~/.local/bin/powermenu"))
+-- Power menu
+hl.bind(mainMod .. " + 0", hl.dsp.exec_cmd("qs ipc call launcher togglePower"))
 
 -- TODO: check out
 -- Example special workspace (scratchpad)

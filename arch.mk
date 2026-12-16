@@ -356,8 +356,8 @@ hyprland: ## Install Hyprland with all dependencies
 	@# QT Wayland Support
 	$(INSTALL) qt5-wayland qt6-wayland
 	@# Post Install Apps
-	$(INSTALL) wl-clipboard libnotify rofi
-	@# Status bar and notifications
+	$(INSTALL) wl-clipboard libnotify
+	@# Status bar, notifications, app launcher, and power menu
 	$(INSTALL) quickshell upower
 	@# Core Utils:
 	@# - hyprlock (screen locker)
