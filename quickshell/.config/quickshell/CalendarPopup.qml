@@ -26,29 +26,30 @@ PopupWindow {
     anchor.edges: Edges.Bottom | Edges.Left
     anchor.gravity: Edges.Bottom | Edges.Right
     visible: false
-    implicitWidth: fullYear ? 700 : 244
-    implicitHeight: calendar.implicitHeight + 20
-    color: Theme.surface
+    implicitWidth: fullYear ? Theme.calendar.yearPopupWidth : Theme.calendar.monthPopupWidth
+    implicitHeight: calendar.implicitHeight + 2 * Theme.calendar.popupPadding
+    color: Theme.calendar.background
     grabFocus: true
 
     ColumnLayout {
         id: calendar
         anchors.fill: parent
-        anchors.margins: 10
-        spacing: 6
+        anchors.margins: Theme.calendar.popupPadding
+        spacing: Theme.calendar.headingSpacing
 
         Text {
             text: popup.now.getFullYear().toString()
-            color: Theme.foreground
-            font.family: Theme.fontFamily
-            font.bold: true
+            color: Theme.calendar.foreground
+            font.family: Theme.calendar.fontFamily
+            font.pointSize: Theme.calendar.fontPointSize
+            font.bold: Theme.calendar.headingBold
             Layout.alignment: Qt.AlignHCenter
         }
 
         GridLayout {
-            columns: popup.fullYear ? 3 : 1
-            columnSpacing: 12
-            rowSpacing: 8
+            columns: popup.fullYear ? Theme.calendar.yearColumns : 1
+            columnSpacing: Theme.calendar.columnSpacing
+            rowSpacing: Theme.calendar.rowSpacing
             Layout.fillWidth: true
 
             Repeater {
@@ -59,7 +60,7 @@ PopupWindow {
                     today: popup.now
                     month: popup.fullYear ? index : popup.now.getMonth()
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 200
+                    Layout.preferredWidth: Theme.calendar.monthWidth
                 }
             }
         }

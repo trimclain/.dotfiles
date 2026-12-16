@@ -12,24 +12,24 @@ Rectangle {
 
     property alias text: label.text
     property alias foreground: label.color
-    property int padding: 8
+    property int padding: Theme.bar.pillPadding
     property int contentWidth: label.implicitWidth
     property string help: ""
     signal pressedButton(int button)
     signal scrolled(int steps)
 
     implicitWidth: contentWidth + 2 * padding
-    implicitHeight: 24
-    radius: height / 2
-    color: Theme.surface
+    implicitHeight: Theme.bar.pillHeight
+    radius: Theme.bar.pillCornerRadius
+    color: Theme.bar.surface
 
     Text {
         id: label
         anchors.centerIn: parent
-        color: Theme.foreground
-        font.family: Theme.fontFamily
-        font.pixelSize: 13
-        font.letterSpacing: 0.2
+        color: Theme.bar.foreground
+        font.family: Theme.bar.fontFamily
+        font.pixelSize: Theme.bar.fontPixelSize
+        font.letterSpacing: Theme.bar.letterSpacing
         textFormat: Text.PlainText
     }
 
@@ -56,7 +56,7 @@ Rectangle {
 
     Timer {
         id: tooltipDelay
-        interval: 700
+        interval: Theme.bar.tooltipDelay
         onTriggered: tooltip.visible = pointer.containsMouse && pill.help !== ""
     }
 
@@ -65,36 +65,38 @@ Rectangle {
 
         anchor.item: pill
         anchor.rect.width: pill.width
-        anchor.rect.height: pill.height + 8
+        anchor.rect.height: pill.height + Theme.bar.tooltipGap
         anchor.edges: Edges.Bottom
         anchor.gravity: Edges.Bottom
         anchor.adjustment: PopupAdjustment.SlideX
-        implicitWidth: Math.ceil(Math.min(helpText.implicitWidth, 300)) + 28
-        implicitHeight: helpText.implicitHeight + 14
+        implicitWidth: Math.ceil(Math.min(helpText.implicitWidth, Theme.bar.tooltipMaximumWidth))
+            + 2 * (Theme.bar.tooltipHorizontalPadding + Theme.bar.tooltipScreenMargin)
+        implicitHeight: helpText.implicitHeight + 2 * Theme.bar.tooltipVerticalPadding
         color: "transparent"
         mask: Region {}
 
         Rectangle {
             anchors.fill: parent
-            anchors.leftMargin: 4
-            anchors.rightMargin: 4
-            radius: 8
-            color: Theme.surface
-            border.color: Theme.border
+            anchors.leftMargin: Theme.bar.tooltipScreenMargin
+            anchors.rightMargin: Theme.bar.tooltipScreenMargin
+            radius: Theme.bar.tooltipCornerRadius
+            color: Theme.bar.tooltipBackground
+            border.width: Theme.bar.tooltipFrameWidth
+            border.color: Theme.bar.tooltipBorder
 
             Text {
                 id: helpText
                 anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
-                anchors.topMargin: 7
-                anchors.bottomMargin: 7
+                anchors.leftMargin: Theme.bar.tooltipHorizontalPadding
+                anchors.rightMargin: Theme.bar.tooltipHorizontalPadding
+                anchors.topMargin: Theme.bar.tooltipVerticalPadding
+                anchors.bottomMargin: Theme.bar.tooltipVerticalPadding
                 text: pill.help
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
-                color: Theme.foreground
-                font.family: Theme.fontFamily
-                font.pixelSize: 13
+                color: Theme.bar.tooltipForeground
+                font.family: Theme.bar.fontFamily
+                font.pixelSize: Theme.bar.fontPixelSize
             }
         }
     }

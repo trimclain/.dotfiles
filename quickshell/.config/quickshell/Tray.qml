@@ -13,15 +13,15 @@ import Quickshell.Services.SystemTray
 Rectangle {
     id: tray
     visible: icons.childrenRect.width > 0
-    implicitWidth: icons.implicitWidth + 20
-    implicitHeight: 24
-    radius: height / 2
-    color: Theme.surface
+    implicitWidth: icons.implicitWidth + 2 * Theme.bar.trayPadding
+    implicitHeight: Theme.bar.pillHeight
+    radius: Theme.bar.pillCornerRadius
+    color: Theme.bar.surface
 
     Row {
         id: icons
         anchors.centerIn: parent
-        spacing: 5
+        spacing: Theme.bar.traySpacing
 
         Repeater {
             model: SystemTray.items
@@ -29,8 +29,8 @@ Rectangle {
             delegate: MouseArea {
                 id: button
                 required property SystemTrayItem modelData
-                width: 14
-                height: 14
+                width: Theme.bar.trayIconSize
+                height: Theme.bar.trayIconSize
                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
 
                 onClicked: mouse => {
@@ -48,8 +48,8 @@ Rectangle {
                 Image {
                     anchors.fill: parent
                     source: button.modelData.icon
-                    sourceSize.width: 14
-                    sourceSize.height: 14
+                    sourceSize.width: Theme.bar.trayIconSize
+                    sourceSize.height: Theme.bar.trayIconSize
                 }
 
                 QsMenuAnchor {

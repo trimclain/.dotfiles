@@ -13,14 +13,15 @@ ColumnLayout {
 
     required property date today
     required property int month
-    spacing: 2
+    spacing: Theme.calendar.monthSpacing
 
     Text {
         Layout.alignment: Qt.AlignHCenter
         text: Qt.locale().standaloneMonthName(calendar.month)
-        color: Theme.foreground
-        font.family: Theme.fontFamily
-        font.bold: true
+        color: Theme.calendar.foreground
+        font.family: Theme.calendar.fontFamily
+        font.pointSize: Theme.calendar.fontPointSize
+        font.bold: Theme.calendar.headingBold
     }
 
     DayOfWeekRow {
@@ -29,14 +30,15 @@ ColumnLayout {
             required property string shortName
             text: shortName
             horizontalAlignment: Text.AlignHCenter
-            color: Theme.mutedForeground
-            font.family: Theme.fontFamily
+            color: Theme.calendar.weekdayForeground
+            font.family: Theme.calendar.fontFamily
+            font.pointSize: Theme.calendar.fontPointSize
         }
     }
 
     MonthGrid {
         Layout.fillWidth: true
-        implicitHeight: 104
+        implicitHeight: Theme.calendar.dayGridHeight
         month: calendar.month
         year: calendar.today.getFullYear()
 
@@ -45,14 +47,15 @@ ColumnLayout {
             readonly property bool today: model.month === calendar.today.getMonth()
                                           && model.day === calendar.today.getDate()
                                           && model.month === calendar.month
-            radius: 5
-            color: today ? Theme.accent : "transparent"
+            radius: Theme.calendar.dayCornerRadius
+            color: today ? Theme.calendar.todayBackground : "transparent"
 
             Text {
                 anchors.centerIn: parent
                 text: model.day
-                color: today ? Theme.background : model.month === calendar.month ? Theme.foreground : Theme.dimForeground
-                font.family: Theme.fontFamily
+                color: today ? Theme.calendar.todayForeground : model.month === calendar.month ? Theme.calendar.foreground : Theme.calendar.outsideMonthForeground
+                font.family: Theme.calendar.fontFamily
+                font.pointSize: Theme.calendar.fontPointSize
             }
         }
     }

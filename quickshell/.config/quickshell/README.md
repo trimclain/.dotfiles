@@ -18,9 +18,15 @@ Requirements:
 - BlexMono Nerd Font Mono for notifications (`getnf -i IBMPlexMono`). The full
   Arch setup already installs both font families.
 
-Customize notifications in `Theme.qml` under `notifications`: colors, fonts,
-dimensions, screen corner and offsets, icons, progress bars, action styling,
-timeouts, and mouse controls.
+Customize the groups in `Theme.qml`:
+
+- `palette`: shared colors used by the bar and calendar.
+- `bar`: widget colors, typography, dimensions, workspace and tray sizing,
+  tooltips, clock format, scroll increments, and the temperature warning threshold.
+- `calendar`: colors, typography, month/year popup sizing, grid spacing, and
+  today's highlight. Its font family follows the bar unless overridden.
+- `notifications`: colors, fonts, dimensions, screen corner and offsets, icons,
+  progress bars, action styling, timeouts, and mouse controls.
 
 Quickshell reloads the configuration automatically when the file changes.
 

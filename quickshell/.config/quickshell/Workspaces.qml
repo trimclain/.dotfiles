@@ -29,7 +29,7 @@ Row {
         return [...ids].sort((a, b) => a - b).join(",");
     }
 
-    spacing: 2
+    spacing: Theme.bar.workspaceSpacing
 
     Repeater {
         model: workspaces.workspaceIds ? workspaces.workspaceIds.split(",").map(Number) : []
@@ -42,21 +42,21 @@ Row {
             readonly property bool urgent: workspace?.urgent ?? false
             readonly property bool occupied: (workspace?.toplevels.values.length ?? 0) > 0
 
-            width: 24
-            height: 24
-            radius: 12
-            color: focused ? Theme.accent : pointer.containsMouse ? Theme.workspaceDim : urgent ? Theme.workspaceUrgent : "transparent"
+            width: Theme.bar.workspaceSize
+            height: Theme.bar.workspaceSize
+            radius: Theme.bar.workspaceCornerRadius
+            color: focused ? Theme.bar.accent : pointer.containsMouse ? Theme.bar.workspaceDim : urgent ? Theme.bar.workspaceUrgent : "transparent"
 
             Text {
                 anchors.centerIn: parent
                 text: tag.workspace?.name ?? tag.modelData.toString()
-                color: tag.focused ? Theme.accent
-                       : pointer.containsMouse ? Theme.foreground
-                       : tag.urgent ? Theme.workspaceUrgent
-                       : tag.workspace?.active ? Theme.surface
-                       : tag.occupied ? Theme.foreground : Theme.workspaceDim
-                font.family: Theme.fontFamily
-                font.pixelSize: 13
+                color: tag.focused ? Theme.bar.accent
+                       : pointer.containsMouse ? Theme.bar.foreground
+                       : tag.urgent ? Theme.bar.workspaceUrgent
+                       : tag.workspace?.active ? Theme.bar.surface
+                       : tag.occupied ? Theme.bar.foreground : Theme.bar.workspaceDim
+                font.family: Theme.bar.fontFamily
+                font.pixelSize: Theme.bar.fontPixelSize
                 font.bold: true
             }
 

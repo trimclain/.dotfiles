@@ -11,29 +11,110 @@ import QtQuick
 import Quickshell
 
 Singleton {
-    readonly property string fontFamily: "Maple Mono NF"
+    id: theme
 
-    // Catppuccin Mocha Palette
-    readonly property color background: "#11111b"
-    readonly property color surface: "#1e1e2e"
-    readonly property color foreground: "#cdd6f4"
-    readonly property color mutedForeground: "#a6adc8"
-    readonly property color dimForeground: "#6c7086"
-    readonly property color border: "#45475a"
-    readonly property color accent: "#7287fd"  // imposter from latte palette
+    // Shared Catppuccin Mocha colors, with the existing Latte accent.
+    readonly property QtObject palette: QtObject {
+        readonly property color crust: "#11111b"
+        readonly property color base: "#1e1e2e"
+        readonly property color surface0: "#313244"
+        readonly property color surface1: "#45475a"
+        readonly property color overlay0: "#6c7086"
+        readonly property color subtext0: "#a6adc8"
+        readonly property color text: "#cdd6f4"
+        readonly property color red: "#f38ba8"
+        readonly property color peach: "#fab387"
+        readonly property color yellow: "#f9e2af"
+        readonly property color green: "#a6e3a1"
+        readonly property color blue: "#89b4fa"
+        readonly property color lavender: "#b4befe"
+        readonly property color mauve: "#cba6f7"
+        readonly property color accent: "#7287fd"
+        readonly property color danger: "#ff0000"
+    }
 
-    readonly property color workspaceDim: "#313244"
-    readonly property color workspaceUrgent: "#f38ba8"
+    // Dimensions are logical pixels; delays are milliseconds.
+    readonly property QtObject bar: QtObject {
+        readonly property color background: theme.palette.crust
+        readonly property color surface: theme.palette.base
+        readonly property color foreground: theme.palette.text
+        readonly property color border: theme.palette.surface1
+        readonly property color accent: theme.palette.accent
+        readonly property color workspaceDim: theme.palette.surface0
+        readonly property color workspaceUrgent: theme.palette.red
+        readonly property color volume: theme.palette.red
+        readonly property color brightness: theme.palette.peach
+        readonly property color keyboard: theme.palette.yellow
+        readonly property color network: theme.palette.green
+        readonly property color memory: theme.palette.blue
+        readonly property color temperature: theme.palette.blue
+        readonly property color temperatureHot: theme.palette.danger
+        readonly property color battery: theme.palette.lavender
+        readonly property color power: theme.palette.mauve
 
-    readonly property color volume: "#f38ba8"
-    readonly property color brightness: "#fab387"
-    readonly property color keyboard: "#f9e2af"
-    readonly property color network: "#a6e3a1"
-    readonly property color memory: "#89dceb"
-    readonly property color temperature: "#89b4fa"
-    readonly property color temperatureHot: "#ff0000"
-    readonly property color battery: "#b4befe"
-    readonly property color power: "#cba6f7"
+        readonly property string fontFamily: "Maple Mono NF"
+        readonly property int fontPixelSize: 13
+        readonly property real letterSpacing: 0.2
+        readonly property int height: 32
+        readonly property int spacing: 5
+        readonly property int rightMargin: 3
+        readonly property int compactWidth: 1920
+        readonly property string clockFormat: "ddd, MMM dd HH:mm"
+        readonly property real temperatureWarning: 90  // Degrees Celsius.
+        readonly property real volumeScrollStep: 0.05  // Fraction of full volume.
+        readonly property int brightnessScrollStep: 10  // Percentage points.
+
+        readonly property int pillHeight: 24
+        readonly property int pillPadding: 8
+        readonly property real pillCornerRadius: pillHeight / 2
+        readonly property int powerPadding: 10
+        readonly property int workspaceSize: 24
+        readonly property real workspaceCornerRadius: workspaceSize / 2
+        readonly property int workspaceSpacing: 2
+        readonly property int trayPadding: 10
+        readonly property int trayIconSize: 14
+        readonly property int traySpacing: 5
+        readonly property int layoutIconSize: 14
+        readonly property int layoutIconCornerRadius: 1
+        readonly property real layoutSideOpacity: 0.55
+
+        readonly property int tooltipDelay: 700
+        readonly property int tooltipGap: 8
+        readonly property int tooltipMaximumWidth: 300  // Text width.
+        readonly property int tooltipHorizontalPadding: 10
+        readonly property int tooltipVerticalPadding: 7
+        readonly property int tooltipScreenMargin: 4
+        readonly property int tooltipCornerRadius: 8
+        readonly property int tooltipFrameWidth: 1
+        readonly property color tooltipBackground: surface
+        readonly property color tooltipForeground: foreground
+        readonly property color tooltipBorder: border
+    }
+
+    readonly property QtObject calendar: QtObject {
+        readonly property color background: theme.palette.base
+        readonly property color foreground: theme.palette.text
+        readonly property color weekdayForeground: theme.palette.subtext0
+        readonly property color outsideMonthForeground: theme.palette.overlay0
+        readonly property color todayBackground: theme.palette.accent
+        readonly property color todayForeground: theme.palette.crust
+        readonly property string fontFamily: theme.bar.fontFamily
+        readonly property real fontPointSize: Qt.application.font.pointSize
+        readonly property bool headingBold: true
+
+        readonly property int monthPopupWidth: 244
+        readonly property int yearPopupWidth: 700
+        readonly property int popupPadding: 10
+        readonly property int popupGap: 4
+        readonly property int headingSpacing: 6
+        readonly property int yearColumns: 3
+        readonly property int columnSpacing: 12
+        readonly property int rowSpacing: 8
+        readonly property int monthWidth: 200
+        readonly property int monthSpacing: 2
+        readonly property int dayGridHeight: 104
+        readonly property int dayCornerRadius: 5
+    }
 
     // Notification settings match dunst/.config/dunst/dunstrc.
     readonly property QtObject notifications: QtObject {

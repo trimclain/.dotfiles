@@ -12,6 +12,7 @@ System Requirements:
 */
 
 import QtQuick
+import qs
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
@@ -45,7 +46,7 @@ Scope {
     }
 
     function adjustBrightness(steps: int): void {
-        pendingBrightness += steps * 10;
+        pendingBrightness += steps * Theme.bar.brightnessScrollStep;
         writeBrightness();
     }
 

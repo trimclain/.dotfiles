@@ -11,8 +11,8 @@ Item {
 
     required property string layout
 
-    implicitWidth: 14
-    implicitHeight: 14
+    implicitWidth: Theme.bar.layoutIconSize
+    implicitHeight: Theme.bar.layoutIconSize
 
     readonly property var panes: ({
         // Dwindle recursively splits the right-hand pane.
@@ -38,13 +38,14 @@ Item {
             required property rect modelData
             required property int index
 
-            x: modelData.x
-            y: modelData.y
-            width: modelData.width
-            height: modelData.height
-            radius: 1
-            color: Theme.foreground
-            opacity: icon.layout === "scrolling" && index !== 1 ? 0.55 : 1
+            // Pane coordinates use a 14×14 design grid.
+            x: modelData.x * icon.width / 14
+            y: modelData.y * icon.height / 14
+            width: modelData.width * icon.width / 14
+            height: modelData.height * icon.height / 14
+            radius: Theme.bar.layoutIconCornerRadius
+            color: Theme.bar.foreground
+            opacity: icon.layout === "scrolling" && index !== 1 ? Theme.bar.layoutSideOpacity : 1
         }
     }
 }
