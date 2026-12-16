@@ -232,10 +232,9 @@ waypaper: ## Install waypaper (GUI wallpaper manager)
 nvim-reqs: ## Install my neovim requirements (yad, xclip, wl-clipboard, tree-sitter-cli, tectonic, typst)
 	@# Things my neovim needs
 	@echo "Installing things for Neovim..."
-	@# - yad (or zenity) for the color picker plugin
 	@# - xclip and wl-clipboard for clipboard management
 	@# - tree-sitter cli for autoinstalling parsers
-	$(INSTALL) yad xclip wl-clipboard tree-sitter-cli
+	$(INSTALL) xclip wl-clipboard tree-sitter-cli
 	@make tectonic
 	@make typst
 

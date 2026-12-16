@@ -163,10 +163,9 @@ yazi: ## Install yazi (file manager)
 nvim-reqs: ## Install my neovim requirements (yad, xclip, wl-clipboard, tree-sitter-cli, tectonic)
 	@# Things my neovim needs
 	@echo "Installing things for Neovim..."
-	@# - yad (or zenity) for the color picker plugin
 	@# - xclip and wl-clipboard for clipboard management
 	@# - tree-sitter cli for autoinstalling parsers
-	$(INSTALL) yad xclip wl-clipboard tree-sitter-cli
+	$(INSTALL) xclip wl-clipboard tree-sitter-cli
 	@#make tectonic
 
 nvim-build-reqs: ## Install neovim build prerequisites
