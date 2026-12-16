@@ -2,11 +2,12 @@
 
 /*
 System Requirements:
-  - Quickshell with Qt 6 Wayland support (qt6-wayland)
+  - Quickshell with Qt Quick Controls, Layouts, and Qt 6 Wayland support (qt6-wayland)
   - Hyprland for workspace and keyboard integration
   - A session D-Bus connection for notifications and system tray integration
   - Preferred fonts: Maple Mono NF, BlexMono Nerd Font Mono, and GeistMono Nerd Font Mono
     (optional; Theme.qml selects installed fallbacks)
+  - Feature dependencies for audio, backlight, network, and power controls: see README.md
   - notify-send (libnotify) for the volume, brightness, and Compose-key notifications
   - Optional: this repo's monitor-layout script for primary-output selection
 */
