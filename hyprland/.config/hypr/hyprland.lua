@@ -494,6 +494,11 @@ hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
 
+hl.bind(mainMod .. " + N", function()
+    hl.dispatch(hl.dsp.window.cycle_next())
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
+end, { description = "Focus and raise next window" })
+
 hl.bind(mainMod .. "+ SHIFT + H", hl.dsp.window.move({ direction = "left" }))
 hl.bind(mainMod .. "+ SHIFT + L", hl.dsp.window.move({ direction = "right" }))
 hl.bind(mainMod .. "+ SHIFT + K", hl.dsp.window.move({ direction = "up" }))
