@@ -326,7 +326,6 @@ awesome: ## Install AwesomeWM with all dependencies
 	$(INSTALL) awesome dmenu rofi slock xss-lock picom polkit-kde-agent
 	@make brightnessctl
 
-# INFO: use xdotool to simulate mouse and keyboard input, manage windows, etc.
 qtile: ## Install QTile with all dependencies
 	@# Install
 	@# - qtile
@@ -626,6 +625,8 @@ t3code: ## Install T3 Code
 
 handy: ## Install Handy (extensible offline speech-to-text application)
 	$(PARUINSTALL) handy-bin
+	@# Text input and clipboard support on Wayland and X11
+	$(INSTALL) wtype wl-clipboard xdotool
 
 #============================================= Study ==============================================
 anki: ## Install Anki
