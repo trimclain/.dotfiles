@@ -50,7 +50,7 @@ wallpapers: ## Install 1GB of nice 16:9 wallpapers
 	@echo "[wallpapers]: Done"
 
 maple-mono: ## Install Maple Mono fonts
-	@./bin/.local/bin/install-maple-mono
+	@./bin/.local/bin/install-maple-mono -y
 
 bluetooth: ## Setup bluetooth
 	@echo "Setting up bluetooth..."

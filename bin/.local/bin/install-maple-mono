@@ -17,6 +17,24 @@ INSTALLED_NAME="$FONT_DIR/MapleMono-NF"
 INSTALLED_VERSION="none"
 
 main() {
+    local assume_yes=false answer
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -y | --yes) assume_yes=true ;;
+            -h | --help)
+                echo "Usage: ${0##*/} [-y|--yes]"
+                echo "  -y, --yes  Install without prompting for confirmation"
+                return 0
+                ;;
+            *)
+                echo "Unknown option: $1" >&2
+                echo "Usage: ${0##*/} [-y|--yes]" >&2
+                return 1
+                ;;
+        esac
+        shift
+    done
+
     if [[ -f "$INSTALLED_NAME/config.json" ]]; then
         INSTALLED_VERSION=$(awk -F'"' '/"version"/ {print $4; exit}' "$INSTALLED_NAME/config.json")
     fi
@@ -31,12 +49,14 @@ main() {
     echo "Latest version:    $LATEST_VERSION"
     echo
 
-    read -r -n 1 -p "Do you want to (re)install? [Y/n] " answer
-    echo
+    if [[ "$assume_yes" == false ]]; then
+        read -r -n 1 -p "Do you want to (re)install? [Y/n] " answer
+        echo
 
-    if [[ -n "$answer" && ! "$answer" =~ ^[Yy]$ ]]; then
-        echo "Installation cancelled."
-        exit 0
+        if [[ -n "$answer" && ! "$answer" =~ ^[Yy]$ ]]; then
+            echo "Installation cancelled."
+            exit 0
+        fi
     fi
 
     echo "Installing $LATEST_VERSION..."
