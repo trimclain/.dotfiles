@@ -677,10 +677,18 @@ end)
 --hl.bind("SUPER + F10", hl.dsp.pass({ window = "class:^(com\\.obsproject\\.Studio)$" }))
 -- Send SUPER + F4 to OBS when SUPER + F10 is pressed
 --hl.bind("SUPER + F10", hl.dsp.send_shortcut({ mods = "SUPER", key = "F4", window = "class:^(TeamSpeak 3)$" }))
--- Discord
--- TODO: test if this works
-hl.bind(mainMod .. " + mouse:276", hl.dsp.pass({ window = "class:^(discord)$" })) -- Toggle Mute
-hl.bind(mainMod .. " + mouse:275", hl.dsp.pass({ window = "class:^(discord)$" })) -- Toggle Deafen
+
+--- Discord
+-- Match both the native Wayland Flatpak app ID and the XWayland class.
+-- Send Discord's built-in shortcuts to bypass its Wayland mouse keybind recorder.
+hl.bind(
+    mainMod .. " + mouse:276",
+    hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "M", window = "class:^(discord|com\\.discordapp\\.Discord)$" })
+) -- Toggle Mute
+hl.bind(
+    mainMod .. " + mouse:275",
+    hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "D", window = "class:^(discord|com\\.discordapp\\.Discord)$" })
+) -- Toggle Deafen
 
 ----------------
 --- Switches ---
