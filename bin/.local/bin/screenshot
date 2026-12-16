@@ -7,7 +7,7 @@
 # and save it to clipboard
 # Dependencies:
 #   on X11: maim, slop, satty or xclip
-#   on Wayland: grim, slurp, swappy or wl-copy
+#   on Wayland: grim, slurp, satty or wl-copy
 ###############################################################################
 
 # Make sure dependencies are installed
@@ -40,8 +40,14 @@ screen() {
     if [ -n "$WAYLAND_DISPLAY" ]; then
         ensure_installed grim
         ensure_installed wl-copy
-        if command -v swappy > /dev/null; then
-            grim - | swappy -f -
+        if command -v satty > /dev/null; then
+            grim - | satty \
+                --filename - \
+                --copy-command 'wl-copy' \
+                --actions-on-enter save-to-clipboard \
+                --early-exit \
+                --fullscreen \
+                &> /dev/null
         else
             grim - | wl-copy
             notify "Screen"
@@ -49,7 +55,6 @@ screen() {
     else
         ensure_installed maim
         ensure_installed xclip
-        # INFO: satty works on wayland as well, just update the copy-command
         if command -v satty > /dev/null; then
             maim | satty \
                 --filename - \
@@ -77,8 +82,14 @@ region() {
         if [ -z "$REGION" ]; then
             exit
         fi
-        if command -v swappy > /dev/null; then
-            grim -g "$REGION" - | swappy -f -
+        if command -v satty > /dev/null; then
+            grim -g "$REGION" - | satty \
+                --filename - \
+                --copy-command 'wl-copy' \
+                --actions-on-enter save-to-clipboard \
+                --early-exit \
+                --floating-hack \
+                &> /dev/null
         else
             grim -g "$REGION" - | wl-copy
             notify "Region"

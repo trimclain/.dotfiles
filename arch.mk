@@ -732,7 +732,7 @@ image-viewer: ## Install feh, sxiv and nomacs
 
 screenshot-tool: ## Install screenshot tools for X11 and Wayland to be used with my script
 	$(INSTALL) maim slop satty
-	$(INSTALL) grim slurp swappy
+	$(INSTALL) grim slurp
 
 screen-recorder: ## Install screen recording tools for X11 and Wayland to be used with my script
 	$(INSTALL) ffmpeg xorg-xwininfo
