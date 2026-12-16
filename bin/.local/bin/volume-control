@@ -4,7 +4,7 @@
 # Volume Control
 #
 # Description: Control volume and microphone and get notifications about it
-# Dependencies: dunstify or notify-send, wpctl or pactl
+# Dependencies: notify-send, wpctl or pactl
 ###############################################################################
 
 ensure_installed() {
@@ -15,19 +15,12 @@ ensure_installed() {
 }
 
 notify() {
-    if command -v dunstify > /dev/null; then
-        dunstify -a "volume-control" -r 7777 -u low -h int:value:"$1" -t 1500 "$2 Volume: ${1}%"
-    else
-        notify-send "$2 ${1}%" -t 350
-    fi
+    notify-send -a "volume-control" -u low -h string:x-dunst-stack-tag:volume-control \
+        -h int:value:"$1" -t 1500 "$2 Volume: ${1}%"
 }
 
 notify_micro() {
-    if command -v dunstify > /dev/null; then
-        dunstify -a "volume-control" -r 7777 -u low -t 1500 "$1"
-    else
-        notify-send "$1" -t 350
-    fi
+    notify-send -a "volume-control" -u low -h string:x-dunst-stack-tag:volume-control -t 1500 "$1"
 }
 
 send_notification() {
@@ -81,7 +74,7 @@ display_volume() {
 
 main() {
     ensure_installed wpctl pactl
-    ensure_installed dunstify notify-send
+    ensure_installed notify-send
 
     if command -v wpctl > /dev/null; then
         VOLUME_UP='wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+'

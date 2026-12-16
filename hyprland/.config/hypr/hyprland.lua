@@ -809,16 +809,13 @@ end)
 hl.on("hyprland.start", function()
     applyMonitorLayout()
 
-    -- Notification Manager
-    hl.exec_cmd("dunst")
-
     -- Network Manager
     hl.exec_cmd("nm-applet --indicator")
 
     -- Authentification Agent for GUI sudo popups
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
 
-    -- Status Bar
+    -- Status bar and notification manager
     hl.exec_cmd("qs --no-duplicate")
 
     -- Wallpaper

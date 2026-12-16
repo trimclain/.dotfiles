@@ -4,6 +4,9 @@
 System Requirements:
   - Quickshell with Qt 6 Wayland support (qt6-wayland)
   - Hyprland for workspace and keyboard integration
+  - A session D-Bus connection for notifications and system tray integration
+  - Maple Mono NF for the bar/calendar and BlexMono Nerd Font Mono for notifications
+  - notify-send (libnotify) for the volume, brightness, and Compose-key notifications
   - Optional: this repo's monitor-layout script for primary-output selection
 */
 
@@ -40,6 +43,10 @@ ShellRoot {
 
     SystemStatus {
         id: systemStatus
+    }
+
+    Notifications {
+        fallbackScreen: root.primaryScreen
     }
 
     Variants {
