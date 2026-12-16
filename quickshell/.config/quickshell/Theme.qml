@@ -1,7 +1,7 @@
 pragma Singleton
 
 /*
-System Requirements:
+System Requirements (the listed fonts are preferred, with fallbacks below):
   - Quickshell and Qt Quick (qt6-declarative)
   - Maple Mono NF for the bar and calendar fonts and Nerd Font glyphs
   - GeistMono Nerd Font Mono (Nerd Fonts: GeistMono) for launcher and power-menu text
@@ -13,6 +13,26 @@ import Quickshell
 
 Singleton {
     id: theme
+
+    // Resolve families explicitly: QML's font.family accepts a single family.
+    // Reload Quickshell after installing fonts to refresh this list.
+    readonly property var normalizedFontFamilies: Qt.fontFamilies().map(family => family.toLowerCase())
+
+    function selectFont(candidates: var): string {
+        return candidates.find(family => normalizedFontFamilies.includes(family.toLowerCase())) ?? "monospace";
+    }
+
+    readonly property QtObject fonts: QtObject {
+        // Prefer another Nerd Font before falling back to ordinary text fonts.
+        readonly property list<string> fallbacks: [
+            "Maple Mono NF", "GeistMono Nerd Font Mono", "BlexMono Nerd Font Mono",
+            "JetBrainsMono Nerd Font Mono", "Noto Sans Mono", "DejaVu Sans Mono",
+            "Liberation Mono"
+        ]
+        readonly property list<string> bar: ["Maple Mono NF", ...fallbacks]
+        readonly property list<string> menu: ["GeistMono Nerd Font Mono", ...fallbacks]
+        readonly property list<string> notifications: ["BlexMono Nerd Font Mono", ...fallbacks]
+    }
 
     // Shared Catppuccin Mocha colors, with the existing Latte accent.
     readonly property QtObject palette: QtObject {
@@ -53,7 +73,7 @@ Singleton {
         readonly property color battery: theme.palette.lavender
         readonly property color power: theme.palette.mauve
 
-        readonly property string fontFamily: "Maple Mono NF"
+        readonly property string fontFamily: theme.selectFont(theme.fonts.bar)
         readonly property int fontPixelSize: 13
         readonly property real letterSpacing: 0.2
         readonly property int height: 32
@@ -125,7 +145,7 @@ Singleton {
         readonly property color matchForeground: theme.palette.lavender
         readonly property color border: theme.palette.accent
         readonly property color backdrop: "#60000000"
-        readonly property string fontFamily: "GeistMono Nerd Font Mono"
+        readonly property string fontFamily: theme.selectFont(theme.fonts.menu)
         readonly property int fontPixelSize: 16
         readonly property int width: 450
         readonly property int padding: 24
@@ -159,7 +179,7 @@ Singleton {
         readonly property color border: "#9399b2"
         readonly property color criticalBorder: "#900000"
         readonly property color link: foreground
-        readonly property string fontFamily: "BlexMono Nerd Font Mono"
+        readonly property string fontFamily: theme.selectFont(theme.fonts.notifications)
         readonly property real fontPointSize: 12
         readonly property int textAlignment: Qt.AlignHCenter
         readonly property bool boldSummary: true

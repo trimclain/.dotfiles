@@ -1,7 +1,7 @@
 /*
 App launcher and power menu. Requires:
   - Quickshell with Qt 6 Wayland support
-  - Preferred font: GeistMono Nerd Font Mono
+  - Preferred font: GeistMono Nerd Font Mono; Theme.qml selects installed fallbacks
   - systemctl (systemd) for power actions
   - The terminal configured in Theme.menu.terminalCommand for terminal applications
 */
