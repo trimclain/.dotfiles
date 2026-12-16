@@ -14,7 +14,7 @@ MODE="unknown"
 
 ensure_installed() {
     if ! command -v "$1" > /dev/null; then
-        echo "Error: $1 not found"
+        echo "Error: $1 not found" >&2
         exit 1
     fi
 }

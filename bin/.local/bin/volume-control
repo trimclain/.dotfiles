@@ -8,10 +8,19 @@
 ###############################################################################
 
 ensure_installed() {
-    if ! command -v "$1" > /dev/null && ! command -v "$2" > /dev/null; then
-        echo "Error: neither $1 nor $2 found" >&2
-        exit 1
+    if command -v "$1" > /dev/null; then
+        return 0
     fi
+
+    if [[ -n "${2:-}" ]]; then
+        if command -v "$2" > /dev/null; then
+            return 0
+        fi
+        echo "Error: neither $1 nor $2 found" >&2
+    else
+        echo "Error: $1 not found" >&2
+    fi
+    exit 1
 }
 
 notify() {
