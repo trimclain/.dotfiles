@@ -30,6 +30,7 @@ Stop dunst with `pkill -x dunst` if it is already handling notifications.
 | App launcher | Alt+D, or right-click the bar's power button |
 | Keybinding help | Alt+/ or Alt+? |
 | Wallpaper picker | Super+Ctrl+W |
+| Display layout | Super+M, then 1 / 2 / E / D or arrows and Enter |
 | Random wallpaper | `qs ipc call wallpaper random` |
 | Searchable power menu | Alt+0 |
 | Power buttons | Left-click the bar's power button |

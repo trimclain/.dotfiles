@@ -10,6 +10,7 @@ System Requirements:
   - Feature dependencies for audio, backlight, network, and power controls: see README.md
   - notify-send (libnotify) for the volume, brightness, and Compose-key notifications
   - Optional: this repo's monitor-layout script for primary-output selection
+    and the display layout chooser
 */
 
 import QtQuick
@@ -52,6 +53,18 @@ ShellRoot {
         function toggle(): void {
             desktopMenu.visible = false;
             keybindHelp.toggle(root.menuScreen());
+        }
+    }
+
+    MonitorLayout {
+        id: monitorLayout
+    }
+
+    IpcHandler {
+        target: "monitors"
+        function toggle(): void {
+            desktopMenu.visible = false;
+            monitorLayout.toggle(root.menuScreen());
         }
     }
 

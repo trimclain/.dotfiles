@@ -738,6 +738,13 @@ end
 hl.bind(mainMod .. " + period", hl.dsp.focus({ monitor = "+1" }), { description = "Workspaces: Focus next monitor" })
 hl.bind(mainMod .. " + comma", hl.dsp.focus({ monitor = "-1" }), { description = "Workspaces: Focus previous monitor" })
 
+-- Choose a display layout with the Quickshell monitor-layout chooser
+hl.bind(
+    altMod .. " + M",
+    hl.dsp.exec_cmd("qs ipc call monitors toggle"),
+    { description = "Workspaces: Choose display layout" }
+)
+
 -- }}}
 
 -- {{{ Submaps
@@ -786,25 +793,6 @@ hl.define_submap("resize", function()
         "J",
         hl.dsp.window.resize({ x = 0, y = -10, relative = true }),
         { repeating = true, description = "Submaps: Decrease height" }
-    )
-
-    hl.bind("escape", hl.dsp.submap("reset"), { description = "Submaps: Exit submap" })
-end)
-
--- Monitor Layout
-hl.bind(altMod .. " + M", hl.dsp.submap("monitor-layout"), { description = "Submaps: Enter monitor layout mode" })
-hl.define_submap("monitor-layout", "reset", function()
-    hl.bind("1", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --first"), { description = "Submaps: Use first monitor" })
-    hl.bind(
-        "2",
-        hl.dsp.exec_cmd("~/.local/bin/monitor-layout --second"),
-        { description = "Submaps: Use second monitor" }
-    )
-    hl.bind("E", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --extend"), { description = "Submaps: Extend displays" })
-    hl.bind(
-        "D",
-        hl.dsp.exec_cmd("~/.local/bin/monitor-layout --duplicate"),
-        { description = "Submaps: Duplicate displays" }
     )
 
     hl.bind("escape", hl.dsp.submap("reset"), { description = "Submaps: Exit submap" })
