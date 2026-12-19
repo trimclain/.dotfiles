@@ -16,7 +16,35 @@
 -- Lua Config for Hyprland v0.55+
 -- Docs: https://wiki.hypr.land/configuring/
 
--- {{{ Helper Functions
+-- {{{ Preferences
+
+---@opts: SUPER ("Windows" key) | ALT
+local mainMod = "ALT"
+local altMod = "SUPER"
+
+-- use $TERMINAL from /etc/environment if available
+local terminal = os.getenv("TERMINAL") or "kitty"
+if terminal == "ghostty" then
+    -- apparently this is faster: https://ghostty.org/docs/linux/systemd#hyprland
+    terminal = "ghostty +new-window"
+end
+
+local browser = os.getenv("BROWSER") or "helium-browser"
+
+-- local fileManager = "pcmanfm"
+local screenlock = "hyprlock"
+
+local cursorTheme = "Bibata-Modern-Classic"
+local cursorSize = "20"
+-- local cursorTheme = "volantes_cursors"
+-- local cursorSize = "24"
+
+-- Enable shadows and blur (disabling saves some battery)
+local enableEffects = false
+
+-- }}}
+
+-- {{{ Helpers
 
 --- Quote a value for safe use in a POSIX shell command
 ---@param value any the value to quote (will be converted to a string)
@@ -42,38 +70,7 @@ end
 
 -- }}}
 
--- {{{ Monitors
-
--- See https://wiki.hypr.land/configuring/core/monitors/
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
-
--- }}}
-
--- {{{ (Environment) Variables
-
----@opts: SUPER ("Windows" key) | ALT
-local mainMod = "ALT"
-local altMod = "SUPER"
-
--- use $TERMINAL from /etc/environment if available
-local terminal = os.getenv("TERMINAL") or "kitty"
-if terminal == "ghostty" then
-    -- apparently this is faster: https://ghostty.org/docs/linux/systemd#hyprland
-    terminal = "ghostty +new-window"
-end
-
-local browser = os.getenv("BROWSER") or "thorium-browser"
-
--- local fileManager = "pcmanfm"
-local screenlock = "hyprlock"
-
-local cursorTheme = "Bibata-Modern-Classic"
-local cursorSize = "20"
--- local cursorTheme = "volantes_cursors"
--- local cursorSize = "24"
-
--- whether to enable shadow and blur
-local dontSaveBattery = false
+-- {{{ Environment
 
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
 hl.env("XCURSOR_SIZE", cursorSize)
@@ -83,9 +80,178 @@ hl.env("HYPRCURSOR_THEME", cursorTheme)
 
 -- }}}
 
+-- {{{ Monitors
+
+-- See https://wiki.hypr.land/configuring/core/monitors/
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+local function applyMonitorLayout()
+    hl.exec_cmd("~/.local/bin/monitor-layout --startup")
+end
+
+hl.on("config.reloaded", function()
+    -- The initial config load can happen before monitors are initialized.
+    if #hl.get_monitors() > 0 then
+        applyMonitorLayout()
+    end
+end)
+
+-- }}}
+
+-- {{{ Input
+
+hl.config({
+    -- See https://wiki.hypr.land/configuring/core/config-options/#input
+    input = {
+        -- See https://wiki.hypr.land/configuring/core/binds/keyboard-layouts/
+        kb_layout = "us,ru",
+        kb_variant = "",
+        kb_model = "",
+        kb_options = "grp:win_space_toggle,compose:caps",
+        kb_rules = "",
+
+        repeat_rate = 25,
+        repeat_delay = 400, -- 600
+
+        -- 0 -> cursor movement will not change focus
+        -- 1 -> cursor movement will always change focus to the window under the cursor (default)
+        -- 2 -> cursor focus will be detached from keyboard focus; clicking on a window will move keyboard focus to that window
+        -- 3 -> cursor focus will be completely separate from keyboard focus; clicking on a window will not change keyboard focus
+        follow_mouse = 2,
+
+        -- 0 -> disable hover-focus overrides so follow_mouse = 0 also applies across tiled/floating boundaries
+        -- 1 -> focus follows the cursor between tiled and floating windows (default)
+        -- 2 -> also focus follows the cursor between floating windows
+        float_switch_override_focus = 0,
+
+        sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+
+        touchpad = {
+            natural_scroll = true, -- false
+            tap_to_click = true,
+        },
+    },
+})
+
+-- See https://wiki.hypr.land/configuring/core/binds/gestures/
+hl.gesture({
+    fingers = 3,
+    direction = "horizontal",
+    action = "workspace",
+})
+
+-- See https://wiki.hypr.land/configuring/core/config-options/#cursor
+hl.config({
+    cursor = {
+        hide_on_key_press = true, -- false
+        -- 0 -> use hw cursors if possible, 1 -> don’t use hw cursors, 2 -> auto (default)
+        -- disabled in v0.55 since it made cursor laggy on nvidia
+        no_hardware_cursors = 1,
+    },
+})
+
+-- }}}
+
+-- {{{ Behavior
+
 -- {{{ General
 
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
+hl.config({
+    -- See https://wiki.hypr.land/configuring/core/config-options/#general
+    general = {
+        -- Default layout for all workspaces; workspace rules below override it.
+        -- layout = "scrolling", -- "dwindle" (default), "master", "scrolling"
+
+        -- Enable resizing windows by clicking and dragging on borders and gaps
+        resize_on_border = true, -- false
+
+        -- See https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
+        allow_tearing = false,
+    },
+})
+
+-- }}}
+
+-- {{{ Layouts
+
+-- See https://wiki.hypr.land/configuring/layouts/dwindle-layout/
+hl.config({
+    dwindle = {
+        -- 0 -> split follows mouse (default)
+        -- 1 -> always split to the left (new = left or top)
+        -- 2 -> always split to the right (new = right or bottom)
+        force_split = 2,
+        -- if enabled, the split (side/top) will not change regardless of what happens to the container
+        preserve_split = true,
+    },
+})
+
+-- See https://wiki.hypr.land/configuring/layouts/master-layout/
+hl.config({
+    master = {
+        new_status = "slave", -- master, slave, inherit
+    },
+})
+
+-- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/
+hl.config({
+    scrolling = {
+        fullscreen_on_one_column = true,
+    },
+})
+
+-- }}}
+
+-- {{{ Miscellaneous
+
+hl.config({
+    -- See https://wiki.hypr.land/configuring/core/config-options/#misc
+    misc = {
+        disable_hyprland_logo = true, -- false
+        disable_splash_rendering = true, -- false
+        -- mouse_move_enables_dpms = true, -- false
+        -- saves some battery; reload manually with `hyprctl reload`
+        disable_autoreload = true, -- false
+        focus_on_activate = true, -- false
+        -- number of missed pings before showing the ANR (app not responding) dialog
+        anr_missed_pings = 3, -- 5
+    },
+
+    -- See https://wiki.hypr.land/configuring/core/config-options/#debug
+    -- debug = {
+    --     disable_logs = false,
+    -- },
+})
+
+-- }}}
+
+-- {{{ Ecosystem and Permissions
+
+-- See https://wiki.hypr.land/configuring/core/advanced-configuration/permissions/
+-- Permission changes here require a Hyprland restart and are not applied on-the-fly for security reasons
+
+hl.config({
+    -- See https://wiki.hypr.land/configuring/core/config-options/#ecosystem
+    ecosystem = {
+        no_update_news = true, -- false
+        no_donation_nag = true, -- false
+        -- enforce_permissions = true, -- false
+    },
+})
+
+-- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
+-- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
+-- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
+
+-- }}}
+
+-- }}}
+
+-- {{{ Appearance
+
+-- {{{ Spacing and Borders
+
 hl.config({
     -- See https://wiki.hypr.land/configuring/core/config-options/#general
     general = {
@@ -99,15 +265,6 @@ hl.config({
             active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
             inactive_border = "rgba(595959aa)",
         },
-
-        -- Enable resizing windows by clicking and dragging on borders and gaps
-        resize_on_border = true, -- false
-
-        -- See https://wiki.hypr.land/configuring/extra/tearing/ before you turn this on
-        allow_tearing = false,
-
-        -- layout = "master", -- "dwindle"
-        -- layout = "scrolling",
     },
 })
 
@@ -126,7 +283,7 @@ hl.config({
         inactive_opacity = 1.0,
 
         shadow = {
-            enabled = dontSaveBattery,
+            enabled = enableEffects,
             range = 4,
             render_power = 3,
             color = "0xee1a1a1a",
@@ -134,7 +291,7 @@ hl.config({
 
         blur = {
             -- See https://wiki.hypr.land/configuring/core/config-options/#blur
-            enabled = dontSaveBattery,
+            enabled = enableEffects,
             size = 3,
             passes = 1,
             vibrancy = 0.1696,
@@ -182,7 +339,7 @@ hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "a
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- TODO: for dynamic animation choice use the enabled field :)
------------------------------------------------------- Workspaces -----------------------------------------------------
+------------------------------------------------ Workspace Transitions ------------------------------------------------
 
 --- Default Slide
 -- hl.animation({ leaf = "workspaces", enabled = true, speed = 6.00, curve = "default" })
@@ -236,102 +393,12 @@ hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "a
 
 -- }}}
 
---  {{{ Input and Gestures
-
-hl.config({
-    -- See https://wiki.hypr.land/configuring/core/config-options/#input
-    input = {
-        -- See https://wiki.hypr.land/configuring/core/binds/keyboard-layouts/
-        kb_layout = "us,ru",
-        kb_variant = "",
-        kb_model = "",
-        kb_options = "grp:win_space_toggle,compose:caps",
-        kb_rules = "",
-
-        repeat_rate = 25,
-        repeat_delay = 400, -- 600
-
-        -- 0 -> cursor movement will not change focus
-        -- 1 -> cursor movement will always change focus to the window under the cursor (default)
-        -- 2 -> cursor focus will be detached from keyboard focus; clicking on a window will move keyboard focus to that window
-        -- 3 -> cursor focus will be completely separate from keyboard focus; clicking on a window will not change keyboard focus
-        follow_mouse = 2,
-
-        -- 0 -> disable hover-focus overrides so follow_mouse = 0 also applies across tiled/floating boundaries
-        -- 1 -> focus follows the cursor between tiled and floating windows (default)
-        -- 2 -> also focus follows the cursor between floating windows
-        float_switch_override_focus = 0,
-
-        sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
-
-        touchpad = {
-            natural_scroll = true, -- false
-            tap_to_click = true,
-        },
-    },
-})
-
--- See https://wiki.hypr.land/configuring/core/binds/gestures/
-hl.gesture({
-    fingers = 3,
-    direction = "horizontal",
-    action = "workspace",
-})
-
--- Example per-device config
--- See https://wiki.hypr.land/configuring/core/binds/devices/per-device/ for more
--- hl.device({
---     name = "epic-mouse-v1",
---     sensitivity = -0.5,
--- })
-
 -- }}}
 
--- {{{ Cursor
+-- {{{ Rules
 
--- See https://wiki.hypr.land/configuring/core/config-options/#cursor
-hl.config({
-    cursor = {
-        hide_on_key_press = true, -- false
-        -- 0 -> use hw cursors if possible, 1 -> don’t use hw cursors, 2 -> auto (default)
-        -- disabled in v0.55 since it made cursor laggy on nvidia
-        no_hardware_cursors = 1,
-    },
-})
+-- {{{ Windows
 
--- }}}
-
--- {{{ Layouts
-
--- See https://wiki.hypr.land/configuring/layouts/dwindle-layout/
-hl.config({
-    dwindle = {
-        -- 0 -> split follows mouse (default)
-        -- 1 -> always split to the left (new = left or top)
-        -- 2 -> always split to the right (new = right or bottom)
-        force_split = 2,
-        -- if enabled, the split (side/top) will not change regardless of what happens to the container
-        preserve_split = true,
-    },
-})
-
--- See https://wiki.hypr.land/configuring/layouts/master-layout/
-hl.config({
-    master = {
-        new_status = "slave", -- master, slave, inherit
-    },
-})
-
--- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/
-hl.config({
-    scrolling = {
-        fullscreen_on_one_column = true,
-    },
-})
-
--- }}}
-
--- {{{ Window Rules
 -- See https://wiki.hypr.land/configuring/core/rules/window-rules/
 
 -- To get more information about a window class use `hyprctl clients`
@@ -362,27 +429,10 @@ hl.window_rule({
     no_focus = true,
 })
 
--- See https://wiki.hypr.land/configuring/core/rules/layer-rules/
--- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
-
--- -- Hyprland-run (hyprlauncher?) windowrule
--- hl.window_rule({
---     name = "move-hyprland-run",
---     match = { class = "hyprland-run" },
-
---     move = "20 monitor_h-120",
---     float = true,
--- })
-
 -- }}}
 
--- {{{ Workspace Rules
+-- {{{ Workspaces
+
 -- See https://wiki.hypr.land/configuring/core/rules/workspace-rules/
 
 hl.workspace_rule({ workspace = "3", layout = "scrolling" })
@@ -390,45 +440,30 @@ hl.workspace_rule({ workspace = "4", layout = "dwindle" })
 hl.workspace_rule({ workspace = "5", layout = "scrolling" })
 hl.workspace_rule({ workspace = "6", layout = "scrolling" })
 
--- hl.workspace_rule({ workspace = "7", monitor = "HDMI-A-1", default = true })
--- hl.workspace_rule({ workspace = "8", monitor = "HDMI-A-1", default = true })
--- hl.workspace_rule({ workspace = "9", monitor = "HDMI-A-1", default = true })
-
 -- }}}
 
--- {{{ Ecosystem and Permissions
--- See https://wiki.hypr.land/configuring/core/advanced-configuration/permissions/
--- Permission changes here require a Hyprland restart and are not applied on-the-fly for security reasons
-
-hl.config({
-    -- See https://wiki.hypr.land/configuring/core/config-options/#ecosystem
-    ecosystem = {
-        no_update_news = true, -- false
-        no_donation_nag = true, -- false
-        -- enforce_permissions = true, -- false
-    },
-})
-
--- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
--- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
--- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
-
--- }}} Permissions
+-- }}}
 
 -- {{{ Keybindings
 
 -- TODO: add descriptions and implement mainMod + ? to see all binds like in awesome with `hyprctl binds`
 
 -- See https://wiki.hypr.land/configuring/core/binds/
-hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + W", hl.dsp.window.close())
 
--- this is how you programmatically disable a keybind
--- local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
--- closeWindowBind:set_enabled(false)
+-- {{{ Applications
 
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal), { submap_universal = true }) -- just in case, make it work in submaps
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
+
+-- Application launcher
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs ipc call launcher toggleApps"))
+
+-- Power menu
+hl.bind(mainMod .. " + 0", hl.dsp.exec_cmd("qs ipc call launcher togglePower"))
+
+-- }}}
+
+-- {{{ Session Controls
 
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(
@@ -437,20 +472,56 @@ hl.bind(
     hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
 )
 
--- Application launcher
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs ipc call launcher toggleApps"))
+-- Screen locker
+hl.bind(altMod .. " + L", hl.dsp.exec_cmd(screenlock))
 
--- Power menu
-hl.bind(mainMod .. " + 0", hl.dsp.exec_cmd("qs ipc call launcher togglePower"))
+-- }}}
 
--- TODO: check out
--- Example special workspace (scratchpad)
--- hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
--- hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+-- {{{ Windows
 
---------------
---- LAYOUT ---
---------------
+hl.bind(mainMod .. " + Q", hl.dsp.window.close())
+hl.bind(mainMod .. " + W", hl.dsp.window.close())
+
+-- Move focus
+hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
+
+hl.bind(mainMod .. " + N", function()
+    hl.dispatch(hl.dsp.window.cycle_next())
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
+end, { description = "Focus and raise next window" })
+
+hl.bind(mainMod .. "+ SHIFT + H", hl.dsp.window.move({ direction = "left" }))
+hl.bind(mainMod .. "+ SHIFT + L", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. "+ SHIFT + K", hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. "+ SHIFT + J", hl.dsp.window.move({ direction = "down" }))
+
+-- Move/resize windows with mainMod + LMB/RMB and dragging
+hl.config({
+    -- https://wiki.hypr.land/configuring/core/config-options/#binds
+    binds = {
+        drag_threshold = 10, -- Fire a drag event only after dragging for more than 10px
+    },
+})
+
+-- INFO: LMB -> 272; RMB -> 273; MMB -> 274
+-- use `wev` to detect other mouse button key codes
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+hl.bind(
+    mainMod .. " + F",
+    hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }),
+    { description = "Window: Fullscreen" }
+)
+hl.bind(mainMod .. " + SPACE", hl.dsp.window.float({ action = "toggle" }))
+
+-- }}}
+
+-- {{{ Layouts and Resizing
+
 local workspaceLayouts = { "dwindle", "master", "scrolling" }
 
 local function cycleWorkspaceLayout(direction)
@@ -480,22 +551,6 @@ end, { description = "Next workspace layout" })
 hl.bind(mainMod .. " + SHIFT + TAB", function()
     cycleWorkspaceLayout(-1)
 end, { description = "Previous workspace layout" })
-
--- Move focus
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
-
-hl.bind(mainMod .. " + N", function()
-    hl.dispatch(hl.dsp.window.cycle_next())
-    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
-end, { description = "Focus and raise next window" })
-
-hl.bind(mainMod .. "+ SHIFT + H", hl.dsp.window.move({ direction = "left" }))
-hl.bind(mainMod .. "+ SHIFT + L", hl.dsp.window.move({ direction = "right" }))
-hl.bind(mainMod .. "+ SHIFT + K", hl.dsp.window.move({ direction = "up" }))
-hl.bind(mainMod .. "+ SHIFT + J", hl.dsp.window.move({ direction = "down" }))
 
 -- Scrolling Layout
 local function scrollingAction(message, fallback)
@@ -594,33 +649,10 @@ hl.bind(
     { description = "Move scrolling column right or increase window width" }
 )
 
--- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.config({
-    -- https://wiki.hypr.land/configuring/core/config-options/#binds
-    binds = {
-        drag_threshold = 10, -- Fire a drag event only after dragging for more than 10px
-    },
-})
+-- }}}
 
--- INFO: LMB -> 272; RMB -> 273; MMB -> 274
--- use `wev` to detect other mouse button key codes
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+-- {{{ Workspaces and Monitors
 
-hl.bind(
-    mainMod .. " + F",
-    hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }),
-    -- hl.dsp.window.fullscreen_state({ internal = 0, client = 3, action = "toggle" }),
-    { description = "Window: Fullscreen" }
-)
-hl.bind(mainMod .. " + SPACE", hl.dsp.window.float({ action = "toggle" }))
--- TODO: ?
--- hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
--- hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
-
-------------------
---- WORKSPACES ---
-------------------
 for i = 1, 9 do
     -- Switch workspaces with mainMod + [1-9]
     hl.bind(mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }))
@@ -628,17 +660,15 @@ for i = 1, 9 do
     hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i, follow = false }))
 end
 
----------------
---- SCREENS ---
----------------
 -- Switch between monitors
 -- See https://wiki.hypr.land/configuring/core/dispatchers/#general
 hl.bind(mainMod .. " + period", hl.dsp.focus({ monitor = "+1" }))
 hl.bind(mainMod .. " + comma", hl.dsp.focus({ monitor = "-1" }))
 
----------------
---- SUBMAPS ---
----------------
+-- }}}
+
+-- {{{ Submaps
+
 -- See https://wiki.hypr.land/configuring/core/binds/submaps/
 -- Resize
 hl.bind(altMod .. " + R", hl.dsp.submap("resize"))
@@ -662,9 +692,69 @@ hl.define_submap("monitor-layout", "reset", function()
     hl.bind("escape", hl.dsp.submap("reset"))
 end)
 
---------------------
---- GLOBAL BINDS ---
---------------------
+-- }}}
+
+-- {{{ Switches
+
+-- View available switches with `hyprctl devices`.
+-- Systemd HandleLidSwitch settings in logind.conf may conflict with
+-- Hyprland's laptop lid switch configuration.
+-- See https://wiki.hypr.land/configuring/core/binds/switches/
+
+-- Trigger when the switch is toggled.
+-- hl.bind("switch:[switch name]", hl.dsp.exec_cmd("swaylock"), { locked = true })
+-- Trigger when the switch is turning on.
+-- hl.bind("switch:on:[switch name]", hl.dsp.exec_cmd("notify-send 'yooo'"), { locked = true })
+-- Trigger when the switch is turning off.
+-- hl.bind("switch:off:[switch name]", hl.dsp.exec_cmd("notify-send 'among us'"), { locked = true })
+
+-- }}}
+
+-- {{{ Screenshots and Reminders
+
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.local/bin/screenshot screen"))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("~/.local/bin/screenshot region"))
+-- Bad habbit from windows
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot region"))
+
+-- Compose-key reminder (available while locked)
+hl.bind(altMod .. " + D", notify("Use the Compose Key &lt;CAPS&gt;", "Hyprland Friendly Reminder"), { locked = true })
+
+-- }}}
+
+-- {{{ Audio and Brightness
+
+-- Adjust brightness through the shared helper script
+hl.bind(
+    "XF86MonBrightnessUp",
+    hl.dsp.exec_cmd("~/.local/bin/brightness-control --increase"),
+    { locked = true, repeating = true }
+)
+hl.bind(
+    "XF86MonBrightnessDown",
+    hl.dsp.exec_cmd("~/.local/bin/brightness-control --decrease"),
+    { locked = true, repeating = true }
+)
+
+-- Control output volume and microphone through the shared helper script
+hl.bind(
+    "XF86AudioRaiseVolume",
+    hl.dsp.exec_cmd("~/.local/bin/volume-control --increase"),
+    { locked = true, repeating = true }
+)
+hl.bind(
+    "XF86AudioLowerVolume",
+    hl.dsp.exec_cmd("~/.local/bin/volume-control --decrease"),
+    { locked = true, repeating = true }
+)
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-mute"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-micro-mute"), { locked = true })
+hl.bind(altMod .. " + P", hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-micro-mute"), { locked = true })
+
+-- }}}
+
+-- {{{ Application Integrations
+
 -- See https://wiki.hypr.land/configuring/core/binds/globals/
 -- pass the default OBS "Start/Stop Recording" keybind to make it work globally
 --hl.bind("SUPER + F10", hl.dsp.pass({ window = "class:^(com\\.obsproject\\.Studio)$" }))
@@ -691,127 +781,22 @@ hl.bind(
     { description = "Toggle Handy transcription" }
 )
 
-----------------
---- Switches ---
-----------------
---  NOTE: You can view your switches with hyprctl devices
---  WARN: Systemd HandleLidSwitch settings in logind.conf may conflict with
---
--- Hyprland’s laptop lid switch configurations.
--- See https://wiki.hypr.land/configuring/core/binds/switches/
--- Trigger when the switch is toggled.
---hl.bind("switch:[switch name]", hl.dsp.exec_cmd("swaylock"), { locked = true })
--- Trigger when the switch is turning on.
---hl.bind("switch:on:[switch name]", hl.dsp.exec_cmd("notify-send 'yooo'"), { locked = true })
--- Trigger when the switch is turning off.
---hl.bind("switch:off:[switch name]", hl.dsp.exec_cmd("notify-send 'among us'"), { locked = true })
-
----------------
---- HOTKEYS ---
----------------
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.local/bin/screenshot screen"))
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("~/.local/bin/screenshot region"))
--- # I'm kinda used to this on windows
-hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot region"))
-
--- Toggle german keyboard layout (allowed in lockscreen)
-hl.bind(altMod .. " + D", notify("Use the Compose Key &lt;CAPS&gt;", "Hyprland Friendly Reminder"), { locked = true })
-
--- Screen locker
-hl.bind(altMod .. " + L", hl.dsp.exec_cmd(screenlock))
-
--- Use brightnessctl to adjust screen brightness
-hl.bind(
-    "XF86MonBrightnessUp",
-    -- hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),
-    hl.dsp.exec_cmd("~/.local/bin/brightness-control --increase"),
-    { locked = true, repeating = true }
-)
-hl.bind(
-    "XF86MonBrightnessDown",
-    -- hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),
-    hl.dsp.exec_cmd("~/.local/bin/brightness-control --decrease"),
-    { locked = true, repeating = true }
-)
-
--- Use pactl and pacmd to adjust volume with PulseAudio
-hl.bind(
-    "XF86AudioRaiseVolume",
-    -- hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
-    hl.dsp.exec_cmd("~/.local/bin/volume-control --increase"),
-    { locked = true, repeating = true }
-)
-hl.bind(
-    "XF86AudioLowerVolume",
-    -- hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-    hl.dsp.exec_cmd("~/.local/bin/volume-control --decrease"),
-    { locked = true, repeating = true }
-)
-hl.bind(
-    "XF86AudioMute",
-    -- hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-    hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-mute"),
-    { locked = true }
-)
-hl.bind(
-    "XF86AudioMicMute",
-    -- hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-    hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-micro-mute"),
-    { locked = true }
-)
-hl.bind(
-    altMod .. " + P",
-    -- hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-    hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-micro-mute"),
-    { locked = true }
-)
-
 -- }}}
-
--- {{{ Miscellaneous and Debug
-
-hl.config({
-    -- See https://wiki.hypr.land/configuring/core/config-options/#misc
-    misc = {
-        disable_hyprland_logo = true, -- false
-        disable_splash_rendering = true, -- false
-        -- mouse_move_enables_dpms = true, -- false
-        -- saves some battery; reload manually with `hyprctl reload`
-        disable_autoreload = true, -- false
-        focus_on_activate = true, -- false
-        -- number of missed pings before showing the ANR (app not responding) dialog
-        anr_missed_pings = 3, -- 5
-    },
-
-    -- See https://wiki.hypr.land/configuring/core/config-options/#debug
-    -- debug = {
-    --     disable_logs = false,
-    -- },
-})
 
 -- }}}
 
 -- {{{ Autostart
+
 -- See https://wiki.hypr.land/configuring/core/autostart/
 
-local function applyMonitorLayout()
-    hl.exec_cmd("~/.local/bin/monitor-layout --startup")
-end
-
-hl.on("config.reloaded", function()
-    -- The initial config load can happen before monitors are initialized.
-    if #hl.get_monitors() > 0 then
-        applyMonitorLayout()
-    end
-end)
-
 hl.on("hyprland.start", function()
+    -- Apply the monitor layout before starting session applications.
     applyMonitorLayout()
 
     -- Network Manager
     hl.exec_cmd("nm-applet --indicator")
 
-    -- Authentification Agent for GUI sudo popups
+    -- Authentication Agent for GUI sudo popups
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
 
     -- Status bar and notification manager
