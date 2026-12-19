@@ -476,6 +476,8 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 -- Application launcher
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs ipc call launcher toggleApps"))
 
+hl.bind(altMod .. " + CTRL + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle"), { description = "Choose wallpaper" })
+
 -- Power menu
 hl.bind(mainMod .. " + 0", hl.dsp.exec_cmd("qs ipc call launcher togglePower"))
 
@@ -822,11 +824,8 @@ hl.on("hyprland.start", function()
     -- Authentication Agent for GUI sudo popups
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
 
-    -- Status bar and notification manager
+    -- Status bar, launcher, notifications, and wallpaper
     hl.exec_cmd("qs --no-duplicate")
-
-    -- Wallpaper
-    hl.exec_cmd("waypaper --backend swaybg --restore")
 
     -- Cursor theme
     hl.exec_cmd("hyprctl setcursor " .. cursorTheme .. " " .. cursorSize)

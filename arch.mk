@@ -221,9 +221,6 @@ waypaper: ## Install waypaper (GUI wallpaper manager)
 		# At least quickly enough. So I'll just do it myself. \
 		$(PARUINSTALL) --rebuild python-screeninfo python-imageio-ffmpeg; \
 		$(PARUINSTALL) waypaper; \
-		# Create a symlink for hyprlock to use the same wallpaper \
-		# TODO: check if this actually does somethin on clean system install \
-		#sed -i 's|^post_command =.*|post_command = ln -sf "$wallpaper" ~/.config/waypaper/current_wallpaper.png|' ~/.config/waypaper/config.ini \
 		echo "[waypaper]: Done"; \
 	fi
 
@@ -357,14 +354,13 @@ hyprland: ## Install Hyprland with all dependencies
 	$(INSTALL) qt5-wayland qt6-wayland
 	@# Post Install Apps
 	$(INSTALL) wl-clipboard libnotify
-	@# Status bar, notifications, app launcher, and power menu
+	@# Status bar, notifications, wallpaper, app launcher, and power menu
 	$(INSTALL) quickshell upower
 	@# Core Utils:
 	@# - hyprlock (screen locker)
 	@# - hypridle (idle manager)
 	@# - hyprsunset (blue light filter utility)
 	$(INSTALL) hyprlock hypridle hyprsunset
-	@make waypaper
 	@# Extra Utils:
 	@# - hyprpicker (color picker)
 	@# - nwg-look (GTK Settings Editor for changing cursor and icon themes)
