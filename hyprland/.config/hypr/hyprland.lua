@@ -42,6 +42,10 @@ local cursorSize = "20"
 -- Enable shadows and blur (disabling saves some battery)
 local enableEffects = false
 
+-- Workspace transitions; "jakoolit" also changes window, border, and fade animations.
+---@type "fade" | "slide" | "bounce-slide" | "hyperzoom" | "cinematic" | "jakoolit"
+local animationPreset = "fade"
+
 -- }}}
 
 -- {{{ Helpers
@@ -310,86 +314,100 @@ hl.config({
     },
 })
 
--- {{{ Defaults
+if animationPreset == "jakoolit" then
+    -- {{{ JaKooLit
 
--- Default curves, see https://wiki.hypr.land/configuring/core/animations/#curves
-hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
-hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
-hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
-hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
-hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
+    hl.curve("wind", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
+    hl.curve("winIn", { type = "bezier", points = { { 0.1, 1.1 }, { 0.1, 1.1 } } })
+    hl.curve("winOut", { type = "bezier", points = { { 0.3, -0.3 }, { 0.0, 1.0 } } })
+    hl.curve("liner", { type = "bezier", points = { { 1.0, 1.0 }, { 1.0, 1.0 } } })
+    hl.curve("overshot", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
+    hl.curve("smoothOut", { type = "bezier", points = { { 0.5, 0.0 }, { 0.99, 0.99 } } })
+    hl.curve("smoothIn", { type = "bezier", points = { { 0.5, -0.5 }, { 0.68, 1.5 } } })
+    hl.animation({ leaf = "windows", enabled = true, speed = 6.0, bezier = "wind", style = "slide" })
+    hl.animation({ leaf = "windowsIn", enabled = true, speed = 5.0, bezier = "winIn", style = "slide" })
+    hl.animation({ leaf = "windowsOut", enabled = true, speed = 3.0, bezier = "smoothOut", style = "slide" })
+    hl.animation({ leaf = "windowsMove", enabled = true, speed = 5.0, bezier = "wind", style = "slide" })
+    hl.animation({ leaf = "border", enabled = true, speed = 1.0, bezier = "liner" })
+    hl.animation({ leaf = "borderangle", enabled = true, speed = 100.0, bezier = "liner", style = "loop" })
+    hl.animation({ leaf = "fade", enabled = true, speed = 3.0, bezier = "smoothOut" })
+    hl.animation({ leaf = "workspaces", enabled = true, speed = 5.0, bezier = "overshot" })
+    hl.animation({ leaf = "workspacesIn", enabled = true, speed = 5.0, bezier = "winIn", style = "slide" })
+    hl.animation({ leaf = "workspacesOut", enabled = true, speed = 5.0, bezier = "winOut", style = "slide" })
 
--- Default springs, see https://wiki.hypr.land/configuring/core/animations/#spring
-hl.curve("easy", { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
+    -- }}}
+else
+    -- {{{ Defaults
 
--- Default animations, see https://wiki.hypr.land/configuring/core/animations/
-hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
-hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 87%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
-hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
-hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
-hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
+    -- Default curves, see https://wiki.hypr.land/configuring/core/animations/#curves
+    hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
+    hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
+    hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
+    hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
+    hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 
--- TODO: for dynamic animation choice use the enabled field :)
------------------------------------------------- Workspace Transitions ------------------------------------------------
+    -- Default springs, see https://wiki.hypr.land/configuring/core/animations/#spring
+    hl.curve("easy", { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
 
---- Default Slide
--- hl.animation({ leaf = "workspaces", enabled = true, speed = 6.00, curve = "default" })
+    -- Default animations, see https://wiki.hypr.land/configuring/core/animations/
+    hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
+    hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
+    hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
+    hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 87%" })
+    hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
+    hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
+    hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
+    hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
+    hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
+    hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
+    hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
+    hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
+    hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
+    hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
---- Fade
-hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+    -- }}}
 
---- BounceSlide
--- hl.curve("bounceSlide", { type = "bezier", points = { { 0.2, 0.8 }, { 0.2, 1.25 } } })
--- hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, curve = "bounceSlide", style = "slide" })
--- hl.animation({ leaf = "workspacesIn", enabled = true, speed = 3.5, curve = "bounceSlide", style = "slide" })
--- hl.animation({ leaf = "workspacesOut", enabled = true, speed = 3.5, curve = "bounceSlide", style = "slide" })
+    -- {{{ Workspace Transitions
 
---- HyperZoom Warp
--- hl.curve("warpCurve", { type = "bezier", points = { { 0.1, 0.1 }, { 0.15, 1 } } })
--- hl.animation({ leaf = "workspaces", enabled = true, speed = 7.0, curve = "warpCurve", style = "slidefade" })
--- hl.animation({ leaf = "workspacesIn", enabled = true, speed = 7.0, curve = "warpCurve", style = "slidefade" })
--- hl.animation({ leaf = "workspacesOut", enabled = true, speed = 7.0, curve = "warpCurve", style = "slidefade" })
+    if animationPreset == "slide" then
+        hl.animation({ leaf = "workspaces", enabled = true, speed = 6.00, bezier = "default", style = "slide" })
+    elseif animationPreset == "fade" then
+        hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+        hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
+        hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+    elseif animationPreset == "bounce-slide" then
+        hl.curve("bounceSlide", { type = "bezier", points = { { 0.2, 0.8 }, { 0.2, 1.25 } } })
+        hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "bounceSlide", style = "slide" })
+        hl.animation({ leaf = "workspacesIn", enabled = true, speed = 3.5, bezier = "bounceSlide", style = "slide" })
+        hl.animation({ leaf = "workspacesOut", enabled = true, speed = 3.5, bezier = "bounceSlide", style = "slide" })
+    elseif animationPreset == "hyperzoom" then
+        hl.curve("warpCurve", { type = "bezier", points = { { 0.1, 0.1 }, { 0.15, 1 } } })
+        hl.animation({ leaf = "workspaces", enabled = true, speed = 7.0, bezier = "warpCurve", style = "slidefade" })
+        hl.animation({ leaf = "workspacesIn", enabled = true, speed = 7.0, bezier = "warpCurve", style = "slidefade" })
+        hl.animation({ leaf = "workspacesOut", enabled = true, speed = 7.0, bezier = "warpCurve", style = "slidefade" })
+    elseif animationPreset == "cinematic" then
+        hl.curve("cineEase", { type = "bezier", points = { { 0.2, 0.9 }, { 0.15, 1 } } })
+        hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "cineEase", style = "slidefadevert" })
+        hl.animation({
+            leaf = "workspacesIn",
+            enabled = true,
+            speed = 3.5,
+            bezier = "cineEase",
+            style = "slidefadevert",
+        })
+        hl.animation({
+            leaf = "workspacesOut",
+            enabled = true,
+            speed = 3.5,
+            bezier = "cineEase",
+            style = "slidefadevert",
+        })
+    else
+        error("Unknown animation preset: " .. tostring(animationPreset))
+    end
 
---- Cinematic Vertical SlideFade
--- hl.curve("cineEase", { type = "bezier", points = { { 0.2, 0.9 }, { 0.15, 1 } } })
--- hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, curve = "cineEase", style = "slidefadevert" })
--- hl.animation({ leaf = "workspacesIn", enabled = true, speed = 3.5, curve = "cineEase", style = "slidefadevert" })
--- hl.animation({ leaf = "workspacesOut", enabled = true, speed = 3.5, curve = "cineEase", style = "slidefadevert" })
-
--- }}}
-
--- {{{ JaKooLit
-
--- hl.curve("wind", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
--- hl.curve("winIn", { type = "bezier", points = { { 0.1, 1.1 }, { 0.1, 1.1 } } })
--- hl.curve("winOut", { type = "bezier", points = { { 0.3, -0.3 }, { 0.0, 1.0 } } })
--- hl.curve("liner", { type = "bezier", points = { { 1.0, 1.0 }, { 1.0, 1.0 } } })
--- hl.curve("overshot", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
--- hl.curve("smoothOut", { type = "bezier", points = { { 0.5, 0.0 }, { 0.99, 0.99 } } })
--- hl.curve("smoothIn", { type = "bezier", points = { { 0.5, -0.5 }, { 0.68, 1.5 } } })
--- hl.animation({ leaf = "windows", enabled = true, speed = 6.0, curve = "wind", style = "slide" })
--- hl.animation({ leaf = "windowsIn", enabled = true, speed = 5.0, curve = "winIn", style = "slide" })
--- hl.animation({ leaf = "windowsOut", enabled = true, speed = 3.0, curve = "smoothOut", style = "slide" })
--- hl.animation({ leaf = "windowsMove", enabled = true, speed = 5.0, curve = "wind", style = "slide" })
--- hl.animation({ leaf = "border", enabled = true, speed = 1.0, curve = "liner" })
--- hl.animation({ leaf = "borderangle", enabled = true, speed = 180.0, curve = "liner", style = "loop" }) -- used by rainbow borders and rotating colors
--- hl.animation({ leaf = "fade", enabled = true, speed = 3.0, curve = "smoothOut" })
--- hl.animation({ leaf = "workspaces", enabled = true, speed = 5.0, curve = "overshot" })
--- hl.animation({ leaf = "workspacesIn", enabled = true, speed = 5.0, curve = "winIn", style = "slide" })
--- hl.animation({ leaf = "workspacesOut", enabled = true, speed = 5.0, curve = "winOut", style = "slide" })
-
--- }}}
+    -- }}}
+end
 
 -- }}}
 
