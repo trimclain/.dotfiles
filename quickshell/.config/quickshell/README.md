@@ -1,6 +1,6 @@
 # Quickshell
 
-Status bar, app launcher, power menu, wallpaper picker, and notifications for Hyprland.
+Status bar, app launcher, power menu, wallpaper picker, notifications, and keybinding help for Hyprland.
 
 ## Setup
 
@@ -28,6 +28,7 @@ Stop dunst with `pkill -x dunst` if it is already handling notifications.
 | Action | Control |
 | --- | --- |
 | App launcher | Alt+D, or right-click the bar's power button |
+| Keybinding help | Alt+/ or Alt+? |
 | Wallpaper picker | Super+Ctrl+W |
 | Random wallpaper | `qs ipc call wallpaper random` |
 | Searchable power menu | Alt+0 |
@@ -36,6 +37,14 @@ Stop dunst with `pkill -x dunst` if it is already handling notifications.
 | Month / year calendar | Left / right-click the clock |
 | Notification action / dismiss | Left or middle-click |
 | Clear notifications | Right-click a notification |
+
+## Keybinding help
+
+Search by action, group, or key. `L` matches the L key; `Alt+L` also requires
+Alt. Escape closes the overlay.
+
+Bindings come from Hyprland. Use `Group: Action` descriptions to group them;
+submaps get separate sections.
 
 ## Wallpapers
 

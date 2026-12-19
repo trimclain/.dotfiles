@@ -43,6 +43,18 @@ ShellRoot {
         id: desktopMenu
     }
 
+    KeybindHelp {
+        id: keybindHelp
+    }
+
+    IpcHandler {
+        target: "keybinds"
+        function toggle(): void {
+            desktopMenu.visible = false;
+            keybindHelp.toggle(root.menuScreen());
+        }
+    }
+
     Wallpaper {
         menuScreen: root.menuScreen()
     }

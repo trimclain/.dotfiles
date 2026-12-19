@@ -464,59 +464,96 @@ hl.workspace_rule({ workspace = "6", layout = "scrolling" })
 
 -- {{{ Keybindings
 
--- TODO: add descriptions and implement mainMod + ? to see all binds like in awesome with `hyprctl binds`
+-- Descriptions use "Group: Action" for the Quickshell keybinding help overlay.
+hl.bind(mainMod .. " + SHIFT + slash", hl.dsp.exec_cmd("qs ipc call keybinds toggle"), {
+    description = "Session: Show keybinding help",
+    submap_universal = true,
+})
+hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("qs ipc call keybinds toggle"), {
+    description = "Session: Show keybinding help",
+    submap_universal = true,
+})
 
 -- See https://wiki.hypr.land/configuring/core/binds/
 
 -- {{{ Applications
 
-hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal), { submap_universal = true }) -- just in case, make it work in submaps
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
+hl.bind(
+    mainMod .. " + RETURN",
+    hl.dsp.exec_cmd(terminal),
+    { submap_universal = true, description = "Applications: Open terminal" }
+) -- just in case, make it work in submaps
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser), { description = "Applications: Open browser" })
 
 -- Application launcher
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs ipc call launcher toggleApps"))
+hl.bind(
+    mainMod .. " + D",
+    hl.dsp.exec_cmd("qs ipc call launcher toggleApps"),
+    { description = "Applications: Open application launcher" }
+)
 
-hl.bind(altMod .. " + CTRL + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle"), { description = "Choose wallpaper" })
+hl.bind(
+    altMod .. " + CTRL + W",
+    hl.dsp.exec_cmd("qs ipc call wallpaper toggle"),
+    { description = "Applications: Choose wallpaper" }
+)
 
 -- Power menu
-hl.bind(mainMod .. " + 0", hl.dsp.exec_cmd("qs ipc call launcher togglePower"))
+hl.bind(
+    mainMod .. " + 0",
+    hl.dsp.exec_cmd("qs ipc call launcher togglePower"),
+    { description = "Applications: Open power menu" }
+)
 
 -- }}}
 
 -- {{{ Session Controls
 
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { description = "Session: Reload configuration" })
 hl.bind(
     mainMod .. " + SHIFT + E",
     -- TODO: try hyprshutdown?
-    hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
+    hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"),
+    { description = "Session: Exit Hyprland" }
 )
 
 -- Screen locker
-hl.bind(altMod .. " + L", hl.dsp.exec_cmd(screenlock))
+hl.bind(altMod .. " + L", hl.dsp.exec_cmd(screenlock), { description = "Session: Lock screen" })
 
 -- }}}
 
 -- {{{ Windows
 
-hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + W", hl.dsp.window.close())
+hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Windows: Close window" })
+hl.bind(mainMod .. " + W", hl.dsp.window.close(), { description = "Windows: Close window" })
 
 -- Move focus
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }), { description = "Windows: Focus left" })
+hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }), { description = "Windows: Focus right" })
+hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }), { description = "Windows: Focus up" })
+hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }), { description = "Windows: Focus down" })
 
 hl.bind(mainMod .. " + N", function()
     hl.dispatch(hl.dsp.window.cycle_next())
     hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
-end, { description = "Focus and raise next window" })
+end, { description = "Windows: Focus and raise next window" })
 
-hl.bind(mainMod .. "+ SHIFT + H", hl.dsp.window.move({ direction = "left" }))
-hl.bind(mainMod .. "+ SHIFT + L", hl.dsp.window.move({ direction = "right" }))
-hl.bind(mainMod .. "+ SHIFT + K", hl.dsp.window.move({ direction = "up" }))
-hl.bind(mainMod .. "+ SHIFT + J", hl.dsp.window.move({ direction = "down" }))
+hl.bind(
+    mainMod .. "+ SHIFT + H",
+    hl.dsp.window.move({ direction = "left" }),
+    { description = "Windows: Move window left" }
+)
+hl.bind(
+    mainMod .. "+ SHIFT + L",
+    hl.dsp.window.move({ direction = "right" }),
+    { description = "Windows: Move window right" }
+)
+hl.bind(mainMod .. "+ SHIFT + K", hl.dsp.window.move({ direction = "up" }), { description = "Windows: Move window up" })
+hl.bind(
+    mainMod .. "+ SHIFT + J",
+    hl.dsp.window.move({ direction = "down" }),
+    { description = "Windows: Move window down" }
+)
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.config({
@@ -528,15 +565,15 @@ hl.config({
 
 -- INFO: LMB -> 272; RMB -> 273; MMB -> 274
 -- use `wev` to detect other mouse button key codes
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Windows: Drag window" })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Windows: Resize window" })
 
 hl.bind(
     mainMod .. " + F",
     hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }),
-    { description = "Window: Fullscreen" }
+    { description = "Windows: Fullscreen" }
 )
-hl.bind(mainMod .. " + SPACE", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + SPACE", hl.dsp.window.float({ action = "toggle" }), { description = "Windows: Toggle floating" })
 
 -- }}}
 
@@ -566,11 +603,11 @@ end
 
 hl.bind(mainMod .. " + TAB", function()
     cycleWorkspaceLayout(1)
-end, { description = "Next workspace layout" })
+end, { description = "Layouts: Next workspace layout" })
 
 hl.bind(mainMod .. " + SHIFT + TAB", function()
     cycleWorkspaceLayout(-1)
-end, { description = "Previous workspace layout" })
+end, { description = "Layouts: Previous workspace layout" })
 
 -- Scrolling Layout
 local function scrollingAction(message, fallback)
@@ -607,66 +644,78 @@ local function scrollingEdgeAction(message, wrapOption)
     end
 end
 
-hl.bind(mainMod .. " + C", scrollingAction("center"), { description = "Center scrolling column" })
+hl.bind(mainMod .. " + C", scrollingAction("center"), { description = "Layouts: Center scrolling column" })
 hl.bind(
     mainMod .. " + Home",
     scrollingEdgeAction("focus l", "wrap_focus"),
-    { description = "Focus first scrolling column" }
+    { description = "Layouts: Focus first scrolling column" }
 )
 hl.bind(
     mainMod .. " + End",
     scrollingEdgeAction("focus r", "wrap_focus"),
-    { description = "Focus last scrolling column" }
+    { description = "Layouts: Focus last scrolling column" }
 )
 hl.bind(
     mainMod .. " + CTRL + Home",
     scrollingEdgeAction("swapcol l", "wrap_swapcol"),
-    { description = "Move scrolling column to first position" }
+    { description = "Layouts: Move scrolling column to first position" }
 )
 hl.bind(
     mainMod .. " + CTRL + End",
     scrollingEdgeAction("swapcol r", "wrap_swapcol"),
-    { description = "Move scrolling column to last position" }
+    { description = "Layouts: Move scrolling column to last position" }
 )
 hl.bind(
     mainMod .. " + bracketleft",
     scrollingAction("consume_or_expel prev"),
-    { description = "Combine or split window into left column" }
+    { description = "Layouts: Combine or split window into left column" }
 )
 hl.bind(
     mainMod .. " + bracketright",
     scrollingAction("consume_or_expel next"),
-    { description = "Combine or split window into right column" }
+    { description = "Layouts: Combine or split window into right column" }
 )
-hl.bind(mainMod .. " + CTRL + R", scrollingAction("colresize +conf"), { description = "Next scrolling column width" })
+hl.bind(
+    mainMod .. " + CTRL + R",
+    scrollingAction("colresize +conf"),
+    { description = "Layouts: Next scrolling column width" }
+)
 hl.bind(
     mainMod .. " + CTRL + SHIFT + R",
     scrollingAction("colresize -conf"),
-    { description = "Previous scrolling column width" }
+    { description = "Layouts: Previous scrolling column width" }
 )
 
 -- Resize windows
 hl.bind(
     mainMod .. " + MINUS",
     scrollingAction("colresize -0.1", hl.dsp.window.resize({ x = -40, y = 0, relative = true })),
-    { description = "Decrease column or window width" }
+    { description = "Layouts: Decrease column or window width" }
 )
 hl.bind(
     mainMod .. " + EQUAL",
     scrollingAction("colresize +0.1", hl.dsp.window.resize({ x = 40, y = 0, relative = true })),
-    { description = "Increase column or window width" }
+    { description = "Layouts: Increase column or window width" }
 )
-hl.bind(mainMod .. "+ left", hl.dsp.window.resize({ x = -40, y = 0, relative = true }))
-hl.bind(mainMod .. "+ right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }))
+hl.bind(
+    mainMod .. "+ left",
+    hl.dsp.window.resize({ x = -40, y = 0, relative = true }),
+    { description = "Layouts: Decrease window width" }
+)
+hl.bind(
+    mainMod .. "+ right",
+    hl.dsp.window.resize({ x = 40, y = 0, relative = true }),
+    { description = "Layouts: Increase window width" }
+)
 hl.bind(
     mainMod .. " + CTRL + H",
     scrollingAction("swapcol l", hl.dsp.window.resize({ x = -40, y = 0, relative = true })),
-    { description = "Move scrolling column left or decrease window width" }
+    { description = "Layouts: Move scrolling column left or decrease window width" }
 )
 hl.bind(
     mainMod .. " + CTRL + L",
     scrollingAction("swapcol r", hl.dsp.window.resize({ x = 40, y = 0, relative = true })),
-    { description = "Move scrolling column right or increase window width" }
+    { description = "Layouts: Move scrolling column right or increase window width" }
 )
 
 -- }}}
@@ -675,15 +724,19 @@ hl.bind(
 
 for i = 1, 9 do
     -- Switch workspaces with mainMod + [1-9]
-    hl.bind(mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }))
+    hl.bind(mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }), { description = "Workspaces: Switch workspace" })
     -- Move active window to a workspace with mainMod + SHIFT + [1-9]
-    hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i, follow = false }))
+    hl.bind(
+        mainMod .. " + SHIFT + " .. i,
+        hl.dsp.window.move({ workspace = i, follow = false }),
+        { description = "Workspaces: Move window to workspace" }
+    )
 end
 
 -- Switch between monitors
 -- See https://wiki.hypr.land/configuring/core/dispatchers/#general
-hl.bind(mainMod .. " + period", hl.dsp.focus({ monitor = "+1" }))
-hl.bind(mainMod .. " + comma", hl.dsp.focus({ monitor = "-1" }))
+hl.bind(mainMod .. " + period", hl.dsp.focus({ monitor = "+1" }), { description = "Workspaces: Focus next monitor" })
+hl.bind(mainMod .. " + comma", hl.dsp.focus({ monitor = "-1" }), { description = "Workspaces: Focus previous monitor" })
 
 -- }}}
 
@@ -691,30 +744,70 @@ hl.bind(mainMod .. " + comma", hl.dsp.focus({ monitor = "-1" }))
 
 -- See https://wiki.hypr.land/configuring/core/binds/submaps/
 -- Resize
-hl.bind(altMod .. " + R", hl.dsp.submap("resize"))
+hl.bind(altMod .. " + R", hl.dsp.submap("resize"), { description = "Submaps: Enter resize mode" })
 hl.define_submap("resize", function()
-    hl.bind("right", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true })
-    hl.bind("left", hl.dsp.window.resize({ x = -10, y = 0, relative = true }), { repeating = true })
-    hl.bind("up", hl.dsp.window.resize({ x = 0, y = 10, relative = true }), { repeating = true })
-    hl.bind("down", hl.dsp.window.resize({ x = 0, y = -10, relative = true }), { repeating = true })
+    hl.bind(
+        "right",
+        hl.dsp.window.resize({ x = 10, y = 0, relative = true }),
+        { repeating = true, description = "Submaps: Increase width" }
+    )
+    hl.bind(
+        "left",
+        hl.dsp.window.resize({ x = -10, y = 0, relative = true }),
+        { repeating = true, description = "Submaps: Decrease width" }
+    )
+    hl.bind(
+        "up",
+        hl.dsp.window.resize({ x = 0, y = 10, relative = true }),
+        { repeating = true, description = "Submaps: Increase height" }
+    )
+    hl.bind(
+        "down",
+        hl.dsp.window.resize({ x = 0, y = -10, relative = true }),
+        { repeating = true, description = "Submaps: Decrease height" }
+    )
 
-    hl.bind("L", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true })
-    hl.bind("H", hl.dsp.window.resize({ x = -10, y = 0, relative = true }), { repeating = true })
-    hl.bind("K", hl.dsp.window.resize({ x = 0, y = 10, relative = true }), { repeating = true })
-    hl.bind("J", hl.dsp.window.resize({ x = 0, y = -10, relative = true }), { repeating = true })
+    hl.bind(
+        "L",
+        hl.dsp.window.resize({ x = 10, y = 0, relative = true }),
+        { repeating = true, description = "Submaps: Increase width" }
+    )
+    hl.bind(
+        "H",
+        hl.dsp.window.resize({ x = -10, y = 0, relative = true }),
+        { repeating = true, description = "Submaps: Decrease width" }
+    )
+    hl.bind(
+        "K",
+        hl.dsp.window.resize({ x = 0, y = 10, relative = true }),
+        { repeating = true, description = "Submaps: Increase height" }
+    )
+    hl.bind(
+        "J",
+        hl.dsp.window.resize({ x = 0, y = -10, relative = true }),
+        { repeating = true, description = "Submaps: Decrease height" }
+    )
 
-    hl.bind("escape", hl.dsp.submap("reset"))
+    hl.bind("escape", hl.dsp.submap("reset"), { description = "Submaps: Exit submap" })
 end)
 
 -- Monitor Layout
-hl.bind(altMod .. " + M", hl.dsp.submap("monitor-layout"))
+hl.bind(altMod .. " + M", hl.dsp.submap("monitor-layout"), { description = "Submaps: Enter monitor layout mode" })
 hl.define_submap("monitor-layout", "reset", function()
-    hl.bind("1", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --first"))
-    hl.bind("2", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --second"))
-    hl.bind("E", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --extend"))
-    hl.bind("D", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --duplicate"))
+    hl.bind("1", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --first"), { description = "Submaps: Use first monitor" })
+    hl.bind(
+        "2",
+        hl.dsp.exec_cmd("~/.local/bin/monitor-layout --second"),
+        { description = "Submaps: Use second monitor" }
+    )
+    hl.bind("E", hl.dsp.exec_cmd("~/.local/bin/monitor-layout --extend"), { description = "Submaps: Extend displays" })
+    hl.bind(
+        "D",
+        hl.dsp.exec_cmd("~/.local/bin/monitor-layout --duplicate"),
+        { description = "Submaps: Duplicate displays" }
+    )
 
-    hl.bind("escape", hl.dsp.submap("reset"))
+    hl.bind("escape", hl.dsp.submap("reset"), { description = "Submaps: Exit submap" })
 end)
 
 -- }}}
@@ -737,13 +830,29 @@ end)
 
 -- {{{ Screenshots and Reminders
 
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.local/bin/screenshot screen"))
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("~/.local/bin/screenshot region"))
+hl.bind(
+    mainMod .. " + P",
+    hl.dsp.exec_cmd("~/.local/bin/screenshot screen"),
+    { description = "Screenshots: Screenshot screen" }
+)
+hl.bind(
+    mainMod .. " + S",
+    hl.dsp.exec_cmd("~/.local/bin/screenshot region"),
+    { description = "Screenshots: Screenshot region" }
+)
 -- Bad habbit from windows
-hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/screenshot region"))
+hl.bind(
+    "SUPER + SHIFT + S",
+    hl.dsp.exec_cmd("~/.local/bin/screenshot region"),
+    { description = "Screenshots: Screenshot region" }
+)
 
 -- Compose-key reminder (available while locked)
-hl.bind(altMod .. " + D", notify("Use the Compose Key &lt;CAPS&gt;", "Hyprland Friendly Reminder"), { locked = true })
+hl.bind(
+    altMod .. " + D",
+    notify("Use the Compose Key &lt;CAPS&gt;", "Hyprland Friendly Reminder"),
+    { locked = true, description = "Screenshots: Compose key reminder" }
+)
 
 -- }}}
 
@@ -753,28 +862,40 @@ hl.bind(altMod .. " + D", notify("Use the Compose Key &lt;CAPS&gt;", "Hyprland F
 hl.bind(
     "XF86MonBrightnessUp",
     hl.dsp.exec_cmd("~/.local/bin/brightness-control --increase"),
-    { locked = true, repeating = true }
+    { locked = true, repeating = true, description = "Media: Increase brightness" }
 )
 hl.bind(
     "XF86MonBrightnessDown",
     hl.dsp.exec_cmd("~/.local/bin/brightness-control --decrease"),
-    { locked = true, repeating = true }
+    { locked = true, repeating = true, description = "Media: Decrease brightness" }
 )
 
 -- Control output volume and microphone through the shared helper script
 hl.bind(
     "XF86AudioRaiseVolume",
     hl.dsp.exec_cmd("~/.local/bin/volume-control --increase"),
-    { locked = true, repeating = true }
+    { locked = true, repeating = true, description = "Media: Increase volume" }
 )
 hl.bind(
     "XF86AudioLowerVolume",
     hl.dsp.exec_cmd("~/.local/bin/volume-control --decrease"),
-    { locked = true, repeating = true }
+    { locked = true, repeating = true, description = "Media: Decrease volume" }
 )
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-mute"), { locked = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-micro-mute"), { locked = true })
-hl.bind(altMod .. " + P", hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-micro-mute"), { locked = true })
+hl.bind(
+    "XF86AudioMute",
+    hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-mute"),
+    { locked = true, description = "Media: Toggle audio mute" }
+)
+hl.bind(
+    "XF86AudioMicMute",
+    hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-micro-mute"),
+    { locked = true, description = "Media: Toggle microphone mute" }
+)
+hl.bind(
+    altMod .. " + P",
+    hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-micro-mute"),
+    { locked = true, description = "Media: Toggle microphone mute" }
+)
 
 -- }}}
 
@@ -791,11 +912,13 @@ hl.bind(altMod .. " + P", hl.dsp.exec_cmd("~/.local/bin/volume-control --toggle-
 -- Send Discord's built-in shortcuts to bypass its Wayland mouse keybind recorder.
 hl.bind(
     mainMod .. " + mouse:276",
-    hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "M", window = "class:^(discord|com\\.discordapp\\.Discord)$" })
+    hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "M", window = "class:^(discord|com\\.discordapp\\.Discord)$" }),
+    { description = "Applications: Toggle Discord mute" }
 ) -- Toggle Mute
 hl.bind(
     mainMod .. " + mouse:275",
-    hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "D", window = "class:^(discord|com\\.discordapp\\.Discord)$" })
+    hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "D", window = "class:^(discord|com\\.discordapp\\.Discord)$" }),
+    { description = "Applications: Toggle Discord deafen" }
 ) -- Toggle Deafen
 
 --- Handy
@@ -803,7 +926,7 @@ hl.bind(
 hl.bind(
     "CTRL + SHIFT + G",
     hl.dsp.exec_cmd("handy --toggle-transcription"),
-    { description = "Toggle Handy transcription" }
+    { description = "Applications: Toggle Handy transcription" }
 )
 
 -- }}}
