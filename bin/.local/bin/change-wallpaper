@@ -4,7 +4,7 @@
 # Wallpaper Setter
 #
 # Open the wallpaper picker, or apply a random wallpaper with --random.
-# Dependencies: Quickshell on Hyprland, Waypaper with feh or swaybg elsewhere
+# Dependencies: Quickshell on Hyprland, Azote and feh on X11
 ###############################################################################
 
 usage='Usage: change-wallpaper [-r|--random|-h|--help]'
@@ -20,9 +20,18 @@ if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
     exec qs ipc call wallpaper "$action"
 fi
 
+if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+    echo "Error: wallpaper control on Wayland requires Hyprland with Quickshell" >&2
+    exit 1
+fi
+
 if pgrep -x awesome > /dev/null; then
     echo "Error: AwesomeWM is not supported" >&2
     exit 1
+fi
+
+if [[ $action == toggle ]]; then
+    exec azote
 fi
 
 if [[ -d $HOME/personal/media/wallpapers ]]; then
@@ -34,13 +43,10 @@ else
     exit 2
 fi
 
-backend=feh
-if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
-    backend=swaybg
+shopt -s nullglob globstar nocaseglob
+images=("$wallpapers"/**/*.{jpg,jpeg,png,webp,bmp,gif,tif,tiff})
+if (( ${#images[@]} == 0 )); then
+    echo "Error: no wallpaper images found in $wallpapers" >&2
+    exit 2
 fi
-
-args=(--backend "$backend" --folder "$wallpapers")
-if [[ $action == random ]]; then
-    args+=(--random)
-fi
-exec waypaper "${args[@]}"
+exec feh --randomize --bg-fill "${images[@]}"

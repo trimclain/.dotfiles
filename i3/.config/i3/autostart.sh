@@ -7,7 +7,6 @@ run_if_exists() {
 }
 
 # Set the wallpaper
-#run_if_exists waypaper --backend feh --restore > /dev/null
 run_if_exists ~/.fehbg
 
 # System monitor for X11

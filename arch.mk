@@ -208,21 +208,8 @@ gh: ## Install github-cli
 	$(INSTALL) github-cli
 	gh auth login
 
-waypaper: ## Install waypaper (GUI wallpaper manager)
-	@# Wallpaper Engines: feh for X11, swaybg (or hyprpaper) for Wayland
-	@if command -v waypaper > /dev/null; then \
-		echo "[waypaper]: Already installed"; \
-	else \
-		echo "[waypaper]: Installing..."; \
-		# Issue I had with hyprpaper: can't disable the splash with waypaper \
-		$(INSTALL) feh swaybg; \
-		# The following 2 packages are new waypaper dependencies since v2.4. They are available \
-		# on the AUR but are managed poorly, so they don't get rebuilt for new python version. \
-		# At least quickly enough. So I'll just do it myself. \
-		$(PARUINSTALL) --rebuild python-screeninfo python-imageio-ffmpeg; \
-		$(PARUINSTALL) waypaper; \
-		echo "[waypaper]: Done"; \
-	fi
+azote: ## Install Azote (X11 wallpaper picker)
+	$(INSTALL) azote feh python-xlib
 
 #============================================= Neovim =============================================
 nvim-reqs: ## Install my neovim requirements (yad, xclip, wl-clipboard, tree-sitter-cli, tectonic, typst)
@@ -339,7 +326,7 @@ qtile: ## Install QTile with all dependencies
 	@# - picom (compositor for transparency and shadows)
 	@# - polkit-kde-agent (GUI request for sudo password)
 	$(INSTALL) dmenu rofi slock xss-lock dunst picom polkit-kde-agent
-	@make waypaper
+	@make azote
 	@make brightnessctl
 
 hyprland: ## Install Hyprland with all dependencies
@@ -811,7 +798,7 @@ install: ## Setup arch after new installation
 
 .PHONY: all help vimdir getnf wallpapers maple-mono bluetooth printer brightnessctl\
 	mise python python-modules rust julia go tectonic typst typescript lean \
-	paru downgrade flatpak gearlever flatseal docker lazydocker lf yazi gh waypaper \
+	paru downgrade flatpak gearlever flatseal docker lazydocker lf yazi gh azote \
 	nvim-reqs nvim-build-reqs nvim-dev uninstall-nvim-dev clean-nvim purge-nvim neovim neovide \
 	zoxide zsh zap \
 	awesome qtile hyprland cursor \

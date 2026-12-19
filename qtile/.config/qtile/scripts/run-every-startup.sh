@@ -8,5 +8,5 @@ run_in_background() {
 
 # Set the wallpaper
 if [[ -z $WAYLAND_DISPLAY ]]; then
-    run_in_background waypaper --backend feh --restore > /dev/null
+    run_in_background "$HOME/.fehbg" > /dev/null
 fi

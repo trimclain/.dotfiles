@@ -159,6 +159,10 @@ ufw: ## Install ufw (Uncomplicated Firewall)
 yazi: ## Install yazi (file manager)
 	$(MISEINSTALL) yazi@latest
 
+azote: ## Install Azote (X11 wallpaper picker)
+	@# Requires a release with Azote in its package repositories.
+	$(INSTALL) azote feh python3-xlib
+
 #============================================= Neovim =============================================
 nvim-reqs: ## Install my neovim requirements (yad, xclip, wl-clipboard, tree-sitter-cli, tectonic)
 	@# Things my neovim needs
@@ -246,7 +250,7 @@ zap: ## Install zap-zsh (a zsh plugin manager)
 	fi
 
 #========================================= Window Manager =========================================
-i3: ## Install i3wm
+i3: azote ## Install i3wm
 	$(INSTALL) i3
 
 awesome: ## Install AwesomeWM with all dependencies
@@ -476,7 +480,7 @@ linux_install: zsh ## Setup Debian-based Linux after new installation
 
 .PHONY: all help vimdir getnf maple-mono bluetooth \
 	mise python rust julia go typescript tectonic fix_tectonic uninstall_tectonic \
-	flatpak docker podman pm2 ufw yazi \
+	flatpak docker podman pm2 ufw yazi azote \
 	nvim-reqs nvim_build_reqs nvim-dev uninstall-nvim-dev clean_nvim purge_nvim neovim \
 	zoxide starship zsh zap \
 	i3 awesome \
