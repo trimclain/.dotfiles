@@ -1,6 +1,6 @@
 # Quickshell
 
-Status bar, app launcher, power menu, and notifications for Hyprland.
+Status bar, app launcher, power menu, wallpaper picker, and notifications for Hyprland.
 
 ## Setup
 
@@ -18,6 +18,7 @@ the Qt dependencies.
 | Network | Bash, `ip`, `awk`; NetworkManager for Wi-Fi controls |
 | Battery | UPower |
 | Power actions | systemd |
+| Wallpapers | Bash, coreutils, findutils; Qt image plugins for WebP |
 | Script notifications | `notify-send` |
 
 Stop dunst with `pkill -x dunst` if it is already handling notifications.
@@ -27,12 +28,22 @@ Stop dunst with `pkill -x dunst` if it is already handling notifications.
 | Action | Control |
 | --- | --- |
 | App launcher | Alt+D, or right-click the bar's power button |
+| Wallpaper picker | Super+Ctrl+W |
+| Random wallpaper | `qs ipc call wallpaper random` |
 | Searchable power menu | Alt+0 |
 | Power buttons | Left-click the bar's power button |
 | Select / open / close | Arrows / Enter / Escape |
 | Month / year calendar | Left / right-click the clock |
 | Notification action / dismiss | Left or middle-click |
 | Clear notifications | Right-click a notification |
+
+## Wallpapers
+
+Put static JPEG, PNG, or WebP images in `~/personal/media/wallpapers`
+(falls back to `~/wallpapers`). Subfolders are ignored. Type in the picker
+to filter by filename. The selected image fills every screen and is restored
+on startup. Hyprlock uses the same image through
+`~/.local/state/quickshell/current-wallpaper`.
 
 ## Customize
 
