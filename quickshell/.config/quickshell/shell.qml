@@ -43,6 +43,10 @@ ShellRoot {
         id: desktopMenu
     }
 
+    Wallpaper {
+        menuScreen: root.menuScreen()
+    }
+
     IpcHandler {
         target: "launcher"
         function toggleApps(): void {
