@@ -1,3 +1,10 @@
+/*
+System Requirements:
+  - Quickshell with Qt 6 Wayland support (qt6-wayland)
+  - Hyprland with Lua config, and hyprctl (hyprland)
+  - This repo's monitor-layout script in ~/.local/bin (installed with bin)
+*/
+
 import QtQuick
 import Quickshell
 import Quickshell.Io

@@ -343,6 +343,8 @@ hyprland: ## Install Hyprland with all dependencies
 	$(INSTALL) wl-clipboard libnotify
 	@# Status bar, notifications, wallpaper, app launcher, and power menu
 	$(INSTALL) quickshell upower
+	@# Optional: WebP support for Quickshell wallpapers
+	@#$(INSTALL) qt6-imageformats
 	@# Core Utils:
 	@# - hyprlock (screen locker)
 	@# - hypridle (idle manager)

@@ -1,3 +1,9 @@
+/*
+System Requirements:
+  - Quickshell with Qt Quick Controls and Qt 6 Wayland support (qt6-wayland)
+  - Optional: qt6-imageformats for WebP thumbnails
+*/
+
 import QtQuick
 import QtQuick.Controls
 import Quickshell

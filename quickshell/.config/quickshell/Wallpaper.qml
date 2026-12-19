@@ -1,3 +1,10 @@
+/*
+System Requirements:
+  - Quickshell with Qt 6 Wayland support (qt6-wayland)
+  - bash, coreutils, and findutils for the wallpaper helper script
+  - Optional: qt6-imageformats for WebP wallpapers
+*/
+
 import QtQuick
 import Quickshell
 import Quickshell.Io

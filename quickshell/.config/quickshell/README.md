@@ -13,12 +13,14 @@ the Qt dependencies.
 
 | Feature | Dependencies |
 | --- | --- |
-| Audio | PipeWire and WirePlumber |
+| Audio | PipeWire and WirePlumber; optional `pactl` and `pavucontrol` |
 | Brightness | `brightnessctl`, `udevadm`, and backlight permissions |
-| Network | Bash, `ip`, `awk`; NetworkManager for Wi-Fi controls |
+| Network | Bash, `ip`, `awk`; NetworkManager and `nm-connection-editor` for Wi-Fi controls |
 | Battery | UPower |
 | Power actions | systemd |
-| Wallpapers | Bash, coreutils, findutils; Qt image plugins for WebP |
+| Wallpapers | Bash, coreutils, findutils; optional `qt6-imageformats` for WebP |
+| Display layout | `hyprctl` and this repo's `monitor-layout` script (`bin`) |
+| Keybinding help | `hyprctl` |
 | Script notifications | `notify-send` |
 
 Stop dunst with `pkill -x dunst` if it is already handling notifications.
