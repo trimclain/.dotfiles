@@ -3,45 +3,44 @@
 ###############################################################################
 # Wallpaper Setter
 #
-# Description: Set new (random) wallpaper
-# Dependencies: waypaper, feh (for X11), swaybg (for Wayland)
+# Open the wallpaper picker, or apply a random wallpaper with --random.
+# Dependencies: Quickshell on Hyprland, Waypaper with feh or swaybg elsewhere
 ###############################################################################
 
-if [[ -n $(pgrep -x awesome) ]]; then
-    echo "AwesomeWM is not supported"
-    exit 0
+usage='Usage: change-wallpaper [-r|--random|-h|--help]'
+action=toggle
+case "$#:${1:-}" in
+    0:) ;;
+    1:-r|1:--random) action=random ;;
+    1:-h|1:--help) echo "$usage"; exit 0 ;;
+    *) echo "$usage" >&2; exit 2 ;;
+esac
+
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    exec qs ipc call wallpaper "$action"
+fi
+
+if pgrep -x awesome > /dev/null; then
+    echo "Error: AwesomeWM is not supported" >&2
+    exit 1
 fi
 
 if [[ -d $HOME/personal/media/wallpapers ]]; then
     wallpapers="$HOME/personal/media/wallpapers"
-elif [[ -d $HOME/wallpapers/ ]]; then
+elif [[ -d $HOME/wallpapers ]]; then
     wallpapers="$HOME/wallpapers"
 else
-    echo "Error: wallpapers not found"
+    echo "Error: no wallpaper directory found in ~/personal/media/wallpapers or ~/wallpapers" >&2
     exit 2
 fi
 
-ensure_installed() {
-    if ! command -v "$1" > /dev/null; then
-        echo "Error: $1 not found"
-        exit 1
-    fi
-}
-
-ensure_installed waypaper
-
-FLAGS=()
-
-if [[ "$1" == "-r" || "$1" == "--random" ]]; then
-    FLAGS+=(--random)
+backend=feh
+if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+    backend=swaybg
 fi
 
-if [[ -n $WAYLAND_DISPLAY ]]; then
-    ensure_installed swaybg
-    FLAGS+=(--backend swaybg)
-else
-    ensure_installed feh
-    FLAGS+=(--backend feh)
+args=(--backend "$backend" --folder "$wallpapers")
+if [[ $action == random ]]; then
+    args+=(--random)
 fi
-
-waypaper "${FLAGS[@]}" --folder "$wallpapers" &> /dev/null &
+exec waypaper "${args[@]}"
