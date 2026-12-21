@@ -1,3 +1,9 @@
+/*
+System Requirements:
+  - JavaScript runtime provided by Qt QML (qt6-declarative)
+  - Hyprland keybinding data from hyprctl
+*/
+
 // Build a display model from Hyprland's live IPC response, never from config text.
 function shortcut(bind) {
     const names = [[64, "Super"], [8, "Alt"], [4, "Ctrl"], [1, "Shift"],

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+
+# System Requirements:
+#   - Bash, coreutils, and findutils
+
 # Share one persistent image with Hyprlock. Keep filenames intact across IPC.
 set -eu
 

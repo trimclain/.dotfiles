@@ -1,3 +1,8 @@
+/*
+System Requirements:
+  - Qt Quick and Qt Quick Layouts (qt6-declarative)
+*/
+
 import QtQuick
 import QtQuick.Layouts
 import qs
