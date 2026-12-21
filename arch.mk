@@ -750,6 +750,7 @@ apps: ## Install gdu, mpv, file-manager, image-viewer, screenshot-tool, sysmon, 
 	@echo "==================================================================="
 	$(INSTALL) gdu mpv
 	@make file-manager
+	@make yazi
 	@make image-viewer
 	@make screenshot-tool
 	@make sysmon
