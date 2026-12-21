@@ -119,21 +119,22 @@ Singleton {
         readonly property color outsideMonthForeground: theme.palette.overlay0
         readonly property color todayBackground: theme.palette.accent
         readonly property color todayForeground: theme.palette.crust
+        readonly property color hoverBackground: theme.palette.surface0
+        readonly property color selectedBackground: theme.palette.surface1
         readonly property string fontFamily: theme.bar.fontFamily
-        readonly property real fontPointSize: Qt.application.font.pointSize
-        readonly property bool headingBold: true
 
-        readonly property int monthPopupWidth: 244
-        readonly property int yearPopupWidth: 700
-        readonly property int popupPadding: 10
+        // Qt weekday indices: Sunday = 0, Monday = 1, ..., Saturday = 6.
+        readonly property int firstDayOfWeek: Qt.locale().firstDayOfWeek % 7
+        readonly property int monthPopupWidth: 360
+        readonly property int yearPopupWidth: 760
+        readonly property int popupPadding: 18
+        readonly property int cornerRadius: 12
         readonly property int popupGap: 4
-        readonly property int headingSpacing: 6
         readonly property int yearColumns: 3
-        readonly property int columnSpacing: 12
-        readonly property int rowSpacing: 8
-        readonly property int monthWidth: 200
-        readonly property int monthSpacing: 2
-        readonly property int dayGridHeight: 104
+        readonly property int columnSpacing: 18
+        readonly property int rowSpacing: 12
+        readonly property int monthSpacing: 4
+        readonly property int dayCellHeight: 34
         readonly property int dayCornerRadius: 5
     }
 

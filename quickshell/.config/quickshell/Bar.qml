@@ -66,7 +66,7 @@ PanelWindow {
         Pill {
             id: clock
             text: "󰥔 " + Qt.formatDateTime(bar.now, Theme.bar.clockFormat)
-            help: "Left click: Month calendar\nRight click: Year calendar"
+            help: "Left click: Month calendar\nRight click: Year calendar\nCalendar: Arrows to browse · T for today · Y for year"
             onPressedButton: button => {
                 if (button === Qt.LeftButton || button === Qt.RightButton)
                     calendar.toggle(button === Qt.RightButton);

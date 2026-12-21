@@ -38,6 +38,8 @@ Stop dunst with `pkill -x dunst` if it is already handling notifications.
 | Power buttons | Left-click the bar's power button |
 | Select / open / close | Arrows / Enter / Escape |
 | Month / year calendar | Left / right-click the clock |
+| Browse calendar | Left/Right; Up/Down for years |
+| Calendar view / today / copy date | Y / T / C |
 | Notification action / dismiss | Left or middle-click |
 | Clear notifications | Right-click a notification |
 
