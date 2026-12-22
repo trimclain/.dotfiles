@@ -130,6 +130,31 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
             printf 'Error: could not confirm active Hyprland displays: %s\n' "$*" >&2
             return 1
         }
+        verify_single_output() {
+            if [[ "$DRY_RUN" == "true" ]]; then
+                run hyprctl monitors
+                return
+            fi
+
+            local active_monitors attempt
+            # Monitor rules apply asynchronously. Wait for the old output to
+            # disappear before focusing a workspace on the remaining output.
+            for attempt in {1..20}; do
+                active_monitors=$(hyprctl monitors) || break
+                if awk -v enabled="$1" -v disabled="$2" '
+                    $1 == "Monitor" { active[$2] = 1 }
+                    END { exit !(active[enabled] && !active[disabled]) }
+                ' <<< "$active_monitors"; then
+                    return 0
+                fi
+                if [[ $attempt != 20 ]]; then
+                    sleep 0.1
+                fi
+            done
+
+            printf 'Error: could not confirm Hyprland display %s is active and %s is disabled\n' "$1" "$2" >&2
+            return 1
+        }
         remember_primary_output() {
             if [[ "$DRY_RUN" == "true" || "$1" == "$remembered_primary" ]]; then
                 return 0
@@ -157,6 +182,7 @@ if [[ -n $WAYLAND_DISPLAY ]]; then
             verify_active_outputs "$2" || return
             run_hyprctl eval "hl.monitor({ output = '$1', disabled = true })" || return
             if [[ "$3" == "--startup" ]]; then
+                verify_single_output "$2" "$1" || return
                 run_hyprctl dispatch "hl.dsp.focus({ workspace = 1 })" || return
             fi
             remember_primary_output "$2"
