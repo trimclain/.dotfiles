@@ -1,10 +1,5 @@
 pragma ComponentBehavior: Bound
 
-/*
-System Requirements:
-  - Qt Quick (qt6-declarative)
-*/
-
 import QtQuick
 import qs
 

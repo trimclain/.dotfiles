@@ -1,10 +1,5 @@
 pragma ComponentBehavior: Bound
 
-/*
-System Requirements:
-  - Quickshell, Hyprland with Lua config, and hyprctl (hyprland)
-*/
-
 import QtQuick
 import qs
 import Quickshell

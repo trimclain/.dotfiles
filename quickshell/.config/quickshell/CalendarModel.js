@@ -1,8 +1,3 @@
-/*
-System Requirements:
-  - JavaScript runtime provided by Qt QML (qt6-declarative)
-*/
-
 // Civil-date arithmetic uses UTC so DST cannot skip or repeat grid cells.
 function civilDate(year, month, day) {
     const date = new Date(0);

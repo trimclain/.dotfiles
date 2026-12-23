@@ -1,11 +1,5 @@
 pragma ComponentBehavior: Bound
 
-/*
-System Requirements:
-  - Quickshell with Quickshell.Services.Notifications and Qt Quick Layouts
-  - BlexMono Nerd Font Mono (Nerd Fonts: IBMPlexMono), as configured in Theme.qml
-*/
-
 import QtQuick
 import qs
 import QtQuick.Layouts

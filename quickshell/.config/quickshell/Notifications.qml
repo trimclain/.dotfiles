@@ -1,15 +1,5 @@
 pragma ComponentBehavior: Bound
 
-/*
-Desktop notification service and popup stack for the Hyprland shell.
-
-System Requirements:
-  - Quickshell with notification services and Qt 6 Wayland support (qt6-wayland)
-  - A session D-Bus connection with org.freedesktop.Notifications available
-  - Hyprland and hyprctl for mouse-monitor selection when followMouse is enabled
-  - Optional: notify-send (libnotify) for sending notifications from scripts
-*/
-
 import QtQuick
 import qs
 import Quickshell

@@ -1,10 +1,5 @@
 pragma ComponentBehavior: Bound
 
-/*
-System Requirements:
-  - Qt Quick (qt6-declarative)
-*/
-
 /* Button-based power menu used by the status bar. Fonts and colors follow Theme.qml. */
 import QtQuick
 import qs

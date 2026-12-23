@@ -2,11 +2,12 @@ pragma ComponentBehavior: Bound
 pragma Singleton
 
 /*
-System Requirements (the listed fonts are preferred, with fallbacks below):
-  - Quickshell and Qt Quick (qt6-declarative)
-  - Maple Mono NF for the bar and calendar fonts and Nerd Font glyphs
-  - GeistMono Nerd Font Mono (Nerd Fonts: GeistMono) for launcher and power-menu text
-  - BlexMono Nerd Font Mono (Nerd Fonts: IBMPlexMono) for notifications
+System Requirements:
+  Required:
+    - A text font package, e.g. ttf-dejavu, if no fonts are installed.
+  Optional:
+    - ttf-jetbrains-mono-nerd — supported fallback for text and Nerd Font icons;
+      plain text fonts may lack icons. Preferred font families are listed below.
 */
 
 import QtQuick

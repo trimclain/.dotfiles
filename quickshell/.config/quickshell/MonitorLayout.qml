@@ -2,9 +2,8 @@ pragma ComponentBehavior: Bound
 
 /*
 System Requirements:
-  - Quickshell with Qt 6 Wayland support (qt6-wayland)
-  - Hyprland with Lua config, and hyprctl (hyprland)
-  - This repo's monitor-layout script in ~/.local/bin (installed with bin)
+  Install this repo's bin/.local/bin/monitor-layout as ~/.local/bin/monitor-layout
+  for display layout actions and preferred-output tracking.
 */
 
 import QtQuick

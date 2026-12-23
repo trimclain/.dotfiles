@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 
 /*
 System Requirements:
-  - Quickshell with Qt Quick Controls and Qt 6 Wayland support (qt6-wayland)
-  - Optional: qt6-imageformats for WebP thumbnails
+  Optional:
+    - qt6-imageformats — WebP thumbnails; JPEG/PNG work without it.
 */
 
 import QtQuick

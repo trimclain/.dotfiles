@@ -2,12 +2,11 @@ pragma ComponentBehavior: Bound
 
 /*
 System Requirements:
-  - Quickshell, Hyprland with Lua config, and hyprctl (hyprland)
-  - Optional: pavucontrol for the audio mixer
-  - Optional: notify-send (libnotify) for the Compose-key reminder
-  - Optional: nmcli (networkmanager) for toggling Wi-Fi
-  - Optional: nm-connection-editor and NetworkManager for editing connections
-  - systemctl (systemd) for power actions
+  Optional:
+    - pavucontrol — mixer button; no mixer opens without it.
+    - libnotify (notify-send) — Compose-key reminder; no reminder without it.
+    - networkmanager (nmcli) — Wi-Fi toggle; unavailable without NetworkManager.
+    - nm-connection-editor — connection editor button; no editor without it.
 */
 
 import QtQuick

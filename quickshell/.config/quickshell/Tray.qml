@@ -1,8 +1,8 @@
 /*
 System Requirements:
-  - Quickshell with the SystemTray module and a session D-Bus
-  - QApplication mode for native menus (enabled in shell.qml)
-  - StatusNotifierItem-compatible apps, e.g. nm-applet --indicator, to populate the tray
+  Optional:
+    - network-manager-applet (nm-applet --indicator), or other tray-enabled
+      applications — supply icons; the tray hides when empty.
 */
 
 import QtQuick

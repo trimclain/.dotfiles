@@ -1,8 +1,3 @@
-/*
-System Requirements:
-  - Qt Quick and Qt Quick Controls (qt6-declarative)
-*/
-
 import QtQuick
 import QtQuick.Controls
 import qs

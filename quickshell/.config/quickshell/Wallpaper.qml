@@ -2,9 +2,8 @@ pragma ComponentBehavior: Bound
 
 /*
 System Requirements:
-  - Quickshell with Qt 6 Wayland support (qt6-wayland)
-  - bash, coreutils, and findutils for the wallpaper helper script
-  - Optional: qt6-imageformats for WebP wallpapers
+  Optional:
+    - qt6-imageformats — WebP decoding; JPEG/PNG work without it.
 */
 
 import QtQuick

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 
 # System Requirements:
-#   - Bash, ip (iproute2), and awk (gawk on Arch)
-#   - Linux sysfs for network interfaces
-#   - Optional: nmcli (networkmanager) for Wi-Fi connection names
+#   Optional: networkmanager (nmcli) for Wi-Fi connection names;
+#   falls back to the IPv4 address, then interface name.
 
 # Prefer wired connections, as the Awesome bar does.
 wired=()
