@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 //@ pragma UseQApplication
 
 /*

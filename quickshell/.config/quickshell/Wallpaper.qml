@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 System Requirements:
   - Quickshell with Qt 6 Wayland support (qt6-wayland)
@@ -93,7 +95,8 @@ Scope {
     Variants {
         model: Quickshell.screens
 
-        PanelWindow {
+        // Quickshell selects a concrete window backend at runtime.
+        PanelWindow { // qmllint disable uncreatable-type
             required property ShellScreen modelData
             screen: modelData
             anchors { top: true; bottom: true; left: true; right: true }

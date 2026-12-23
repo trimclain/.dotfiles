@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 Desktop notification service and popup stack for the Hyprland shell.
 
@@ -109,7 +111,8 @@ Scope {
         }
     }
 
-    PanelWindow {
+    // Quickshell selects a concrete window backend at runtime.
+    PanelWindow { // qmllint disable uncreatable-type
         id: popup
         screen: root.targetScreen
         visible: root.entries.length > 0

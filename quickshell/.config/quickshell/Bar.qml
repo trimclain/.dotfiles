@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 System Requirements:
   - Quickshell, Hyprland with Lua config, and hyprctl (hyprland)
@@ -15,7 +17,8 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.UPower
 
-PanelWindow {
+// Quickshell selects a concrete window backend at runtime.
+PanelWindow { // qmllint disable uncreatable-type
     id: bar
 
     signal appsRequested()

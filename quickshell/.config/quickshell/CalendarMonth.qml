@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 System Requirements:
   - Qt Quick and Qt Quick Layouts (qt6-declarative)

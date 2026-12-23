@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 System Requirements:
   - Quickshell with Qt Quick Controls, Layouts, and Qt 6 Wayland support (qt6-wayland)
@@ -13,7 +15,8 @@ import Quickshell.Wayland
 import qs
 import "KeybindModel.js" as KeybindModel
 
-PanelWindow {
+// Quickshell selects a concrete window backend at runtime.
+PanelWindow { // qmllint disable uncreatable-type
     id: help
 
     property var bindings: []
@@ -124,17 +127,17 @@ PanelWindow {
                 Keys.onEscapePressed: help.visible = false
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_PageDown) {
-                        scroll.contentItem.contentY = Math.min(
-                            Math.max(0, scroll.contentItem.contentHeight - scroll.availableHeight),
-                            scroll.contentItem.contentY + scroll.availableHeight);
+                        scroll.viewport.contentY = Math.min(
+                            Math.max(0, scroll.viewport.contentHeight - scroll.availableHeight),
+                            scroll.viewport.contentY + scroll.availableHeight);
                         event.accepted = true;
                     } else if (event.key === Qt.Key_PageUp) {
-                        scroll.contentItem.contentY = Math.max(
-                            0, scroll.contentItem.contentY - scroll.availableHeight);
+                        scroll.viewport.contentY = Math.max(
+                            0, scroll.viewport.contentY - scroll.availableHeight);
                         event.accepted = true;
                     }
                 }
-                onTextChanged: scroll.contentItem.contentY = 0
+                onTextChanged: scroll.viewport.contentY = 0
             }
 
             Text {
@@ -149,6 +152,7 @@ PanelWindow {
 
             ScrollView {
                 id: scroll
+                readonly property Flickable viewport: contentItem as Flickable
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
@@ -164,6 +168,7 @@ PanelWindow {
                     Repeater {
                         model: help.groups
                         ColumnLayout {
+                            id: bindingGroup
                             required property var modelData
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignTop
@@ -171,7 +176,7 @@ PanelWindow {
                             spacing: 8
                             Text {
                                 Layout.fillWidth: true
-                                text: modelData.title
+                                text: bindingGroup.modelData.title
                                 textFormat: Text.PlainText
                                 color: Theme.menu.matchForeground
                                 font.family: Theme.menu.fontFamily
@@ -180,14 +185,15 @@ PanelWindow {
                                 wrapMode: Text.Wrap
                             }
                             Repeater {
-                                model: modelData.rows
+                                model: bindingGroup.modelData.rows
                                 ColumnLayout {
+                                    id: bindingRow
                                     required property var modelData
                                     Layout.fillWidth: true
                                     spacing: 2
                                     Text {
                                         Layout.fillWidth: true
-                                        text: modelData.shortcuts.join(" / ")
+                                        text: bindingRow.modelData.shortcuts.join(" / ")
                                         textFormat: Text.PlainText
                                         color: Theme.menu.foreground
                                         font.family: Theme.menu.fontFamily
@@ -196,7 +202,7 @@ PanelWindow {
                                     }
                                     Text {
                                         Layout.fillWidth: true
-                                        text: modelData.label
+                                        text: bindingRow.modelData.label
                                         textFormat: Text.PlainText
                                         color: Theme.menu.muted
                                         font.family: Theme.menu.fontFamily

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 System Requirements:
   - Quickshell with Qt 6 Wayland support (qt6-wayland)
@@ -12,7 +14,8 @@ import Quickshell.Wayland
 import qs
 
 // Chooser for this repo's monitor-layout script (two-display layouts only).
-PanelWindow {
+// Quickshell selects a concrete window backend at runtime.
+PanelWindow { // qmllint disable uncreatable-type
     id: chooser
 
     // scanCode is the xkb keycode of the key on a US layout, so shortcuts
@@ -273,6 +276,7 @@ PanelWindow {
                                 model: 2
 
                                 Rectangle {
+                                    id: monitorPreview
                                     required property int index
                                     readonly property int primary: option.modelData.primary
                                     readonly property bool lit: primary < 0 || primary === index
@@ -288,7 +292,7 @@ PanelWindow {
 
                                     Text {
                                         anchors.centerIn: parent
-                                        text: index + 1
+                                        text: monitorPreview.index + 1
                                         color: parent.lit ? Theme.palette.crust : Theme.palette.overlay0
                                         font.family: Theme.menu.fontFamily
                                         font.pixelSize: 13

@@ -56,8 +56,9 @@ Rectangle {
                     id: menu
                     menu: button.modelData.menu
                     anchor.item: button
-                    anchor.edges: Edges.Bottom
-                    anchor.gravity: Edges.Bottom
+                    // Native metadata exposes Edges::Flags without its enum conversion.
+                    anchor.edges: Edges.Bottom // qmllint disable incompatible-type
+                    anchor.gravity: Edges.Bottom // qmllint disable incompatible-type
                 }
             }
         }

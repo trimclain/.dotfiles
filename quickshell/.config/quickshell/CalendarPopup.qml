@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 System Requirements:
   - Quickshell with Qt Quick Controls, Layouts, and Qt 6 Wayland support (qt6-wayland)

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 System Requirements:
   - Quickshell, Hyprland with Lua config, and hyprctl (hyprland)

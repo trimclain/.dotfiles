@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 System Requirements:
   - Quickshell with Quickshell.Services.Notifications and Qt Quick Layouts

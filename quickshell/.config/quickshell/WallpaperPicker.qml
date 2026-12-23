@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 System Requirements:
   - Quickshell with Qt Quick Controls and Qt 6 Wayland support (qt6-wayland)
@@ -10,7 +12,8 @@ import Quickshell
 import Quickshell.Wayland
 import qs
 
-PanelWindow {
+// Quickshell selects a concrete window backend at runtime.
+PanelWindow { // qmllint disable uncreatable-type
     id: picker
 
     required property var wallpaper
@@ -133,6 +136,7 @@ PanelWindow {
             highlightMoveDuration: 0
 
             ScrollBar.vertical: ScrollBar {
+                id: wallpaperScrollBar
                 width: 8
                 minimumSize: 0.04
                 policy: ScrollBar.AsNeeded
@@ -142,7 +146,7 @@ PanelWindow {
                     implicitWidth: 8
                     implicitHeight: 48
                     radius: 4
-                    color: parent.pressed || parent.hovered ? Theme.menu.matchForeground : Theme.menu.muted
+                    color: wallpaperScrollBar.pressed || wallpaperScrollBar.hovered ? Theme.menu.matchForeground : Theme.menu.muted
                 }
 
                 background: Rectangle {

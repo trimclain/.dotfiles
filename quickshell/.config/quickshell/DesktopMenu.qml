@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 /*
 App launcher and power menu. Requires:
   - Quickshell with Qt 6 Wayland support
@@ -11,7 +13,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-PanelWindow {
+// Quickshell selects a concrete window backend at runtime.
+PanelWindow { // qmllint disable uncreatable-type
     id: menu
 
     property bool power: false
@@ -325,6 +328,7 @@ PanelWindow {
                 implicitHeight: height
 
                 delegate: Rectangle {
+                    id: resultRow
                     required property var modelData
                     required property int index
                     width: results.width
@@ -336,8 +340,8 @@ PanelWindow {
                         anchors.leftMargin: 10
                         anchors.rightMargin: 10
                         text: menu.power
-                            ? menu.escapeHtml(modelData.icon + " ") + menu.highlightMatches(modelData.label, search.text)
-                            : menu.highlightMatches(modelData.name, search.text)
+                            ? menu.escapeHtml(resultRow.modelData.icon + " ") + menu.highlightMatches(resultRow.modelData.label, search.text)
+                            : menu.highlightMatches(resultRow.modelData.name, search.text)
                         textFormat: Text.StyledText
                         color: Theme.menu.foreground
                         font.family: Theme.menu.fontFamily
@@ -348,8 +352,8 @@ PanelWindow {
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
-                        onPositionChanged: results.currentIndex = index
-                        onClicked: menu.activate(index)
+                        onPositionChanged: results.currentIndex = resultRow.index
+                        onClicked: menu.activate(resultRow.index)
                     }
                 }
 

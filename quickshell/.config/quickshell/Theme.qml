@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 pragma Singleton
 
 /*
@@ -22,7 +23,10 @@ Singleton {
         return candidates.find(family => normalizedFontFamilies.includes(family.toLowerCase())) ?? "monospace";
     }
 
-    readonly property QtObject fonts: QtObject {
+    property alias fonts: fontsSettings
+
+    QtObject {
+        id: fontsSettings
         // Prefer another Nerd Font before falling back to ordinary text fonts.
         readonly property list<string> fallbacks: [
             "Maple Mono NF", "GeistMono Nerd Font Mono", "BlexMono Nerd Font Mono",
@@ -35,7 +39,10 @@ Singleton {
     }
 
     // Shared Catppuccin Mocha colors, with the existing Latte accent.
-    readonly property QtObject palette: QtObject {
+    property alias palette: paletteSettings
+
+    QtObject {
+        id: paletteSettings
         readonly property color crust: "#11111b"
         readonly property color base: "#1e1e2e"
         readonly property color surface0: "#313244"
@@ -55,7 +62,10 @@ Singleton {
     }
 
     // Dimensions are logical pixels; delays are milliseconds.
-    readonly property QtObject bar: QtObject {
+    property alias bar: barSettings
+
+    QtObject {
+        id: barSettings
         readonly property color background: theme.palette.crust
         readonly property color surface: theme.palette.base
         readonly property color foreground: theme.palette.text
@@ -112,7 +122,10 @@ Singleton {
         readonly property color tooltipBorder: border
     }
 
-    readonly property QtObject calendar: QtObject {
+    property alias calendar: calendarSettings
+
+    QtObject {
+        id: calendarSettings
         readonly property color background: theme.palette.base
         readonly property color foreground: theme.palette.text
         readonly property color weekdayForeground: theme.palette.subtext0
@@ -138,7 +151,10 @@ Singleton {
         readonly property int dayCornerRadius: 5
     }
 
-    readonly property QtObject menu: QtObject {
+    property alias menu: menuSettings
+
+    QtObject {
+        id: menuSettings
         readonly property color background: theme.bar.background
         readonly property color foreground: theme.palette.text
         readonly property color muted: theme.palette.subtext0
@@ -174,7 +190,10 @@ Singleton {
     }
 
     // Notification settings match dunst/.config/dunst/dunstrc.
-    readonly property QtObject notifications: QtObject {
+    property alias notifications: notificationsSettings
+
+    QtObject {
+        id: notificationsSettings
         readonly property color background: "#15181A"
         readonly property color foreground: "#FFFFFF"
         readonly property color border: "#9399b2"
