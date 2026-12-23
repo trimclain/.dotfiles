@@ -68,3 +68,12 @@ Preferred fonts: **Maple Mono NF** for the bar/calendar, **GeistMono Nerd Font
 Mono** for menus, and **BlexMono Nerd Font Mono** for notifications. Installed
 fallbacks are selected automatically; icons work best with a Nerd Font.
 Font installation is separate from `make hyprland`.
+
+## Development
+
+Hyprland bindings call this config's IPC handlers. When renaming an IPC
+target or method, update the corresponding calls in the Hyprland config.
+
+Local QML types use `import qs`. If qmllint cannot resolve these imports,
+configure its import paths and module metadata rather than changing
+working runtime imports.
