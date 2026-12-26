@@ -62,11 +62,6 @@ mise: ## Install mise (a polyglot tool version manager) with latest node
 
 	$(MISEINSTALL) node@latest
 
-python: ## Install python3, pip, venv
-	$(INSTALL) python3 python3-pip python3-venv
-	@# extremely fast python package and project manager
-	curl -LsSf https://astral.sh/uv/install.sh | sh
-
 python: ## Install python3, pip, venv, and uv
 	$(INSTALL) python3 python3-pip python3-venv
 	@set -euo pipefail; \
