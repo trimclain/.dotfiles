@@ -929,17 +929,20 @@ hl.on("hyprland.start", function()
     -- Apply the monitor layout before starting session applications.
     applyMonitorLayout()
 
-    -- Network Manager
-    hl.exec_cmd("nm-applet --indicator")
-
-    -- Authentication Agent for GUI sudo popups
-    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- Cursor theme
+    hl.exec_cmd("hyprctl setcursor " .. cursorTheme .. " " .. cursorSize)
 
     -- Status bar, launcher, notifications, and wallpaper
     hl.exec_cmd("qs --no-duplicate")
 
-    -- Cursor theme
-    hl.exec_cmd("hyprctl setcursor " .. cursorTheme .. " " .. cursorSize)
+    -- Network Manager
+    hl.exec_cmd("nm-applet --indicator")
+
+    -- Tailscale Tray Icon
+    hl.exec_cmd("tailscale systray")
+
+    -- Authentication Agent for GUI sudo popups
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
 
     -- Idle Manager
     hl.exec_cmd("hypridle")
