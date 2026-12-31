@@ -435,6 +435,23 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name = "float-telegram-media-viewer",
+    match = { initial_class = "^org\\.telegram\\.desktop$", initial_title = "^Media viewer$" },
+    float = true,
+})
+
+hl.window_rule({
+    name = "float-chromium-extension-popouts",
+    -- Chromium app IDs are shared with installed web apps; also require the generated initial title.
+    match = {
+        xwayland = false,
+        initial_class = "^chrome-[a-p]{32}-.+$",
+        initial_title = "^_crx_[a-p]{32}$",
+    },
+    float = true,
+})
+
+hl.window_rule({
     -- Fix some dragging issues with XWayland
     name = "fix-xwayland-drags",
     match = {
