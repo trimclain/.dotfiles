@@ -596,7 +596,6 @@ llmfit: ## Install llmfit (See which LLMs can run locally)
 	$(INSTALL) llmfit
 
 opencode: ## Install OpenCode
-	@# $(PARUINSTALL) opencode-bin
 	$(INSTALL) opencode
 
 codex: ## Install Codex
@@ -604,6 +603,9 @@ codex: ## Install Codex
 
 claude: ## Install Claude Code
 	curl -fsSL https://claude.ai/install.sh | bash
+
+antigravity: ## Install Antigravity CLI
+	curl -fsSL https://antigravity.google/cli/install.sh | bash
 
 t3code: ## Install T3 Code
 	$(PARUINSTALL) t3code-bin
@@ -814,7 +816,7 @@ install: ## Setup arch after new installation
 	obs audacity gimp kdenlive lossless-cut inkscape vlc vscode \
 	office artcraft deckcraft pdfcraft \
 	quickemu vpn torrent ventoy caligula localsend android clamav lynis tailscale \
-	ollama llmfit opencode codex claude t3code handy \
+	ollama llmfit opencode codex claude antigravity t3code handy \
 	anki pomodorolm syncthing obsidian blanket sioyek \
 	steam minecraft osu 0ad luanti doom board-games \
 	file-manager image-viewer screenshot-tool screen-recorder pdf-viewer pdf-editor sysmon apps \
