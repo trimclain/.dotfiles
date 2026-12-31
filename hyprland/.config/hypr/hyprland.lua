@@ -215,6 +215,7 @@ hl.config({
         disable_hyprland_logo = true, -- false
         disable_splash_rendering = true, -- false
         -- mouse_move_enables_dpms = true, -- false
+        mouse_move_focuses_monitor = false, -- true
         -- saves some battery; reload manually with `hyprctl reload`
         disable_autoreload = true, -- false
         focus_on_activate = true, -- false
