@@ -349,7 +349,8 @@ hyprland: ## Install Hyprland with all dependencies
 	@# - hyprlock (screen locker)
 	@# - hypridle (idle manager)
 	@# - hyprsunset (blue light filter utility)
-	$(INSTALL) hyprlock hypridle hyprsunset
+	@# - hyprshutdown (graceful logout, reboot, and shutdown)
+	$(INSTALL) hyprlock hypridle hyprsunset hyprshutdown
 	@# Extra Utils:
 	@# - hyprpicker (color picker)
 	@# - nwg-look (GTK Settings Editor for changing cursor and icon themes)

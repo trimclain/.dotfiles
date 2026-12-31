@@ -5,6 +5,7 @@ System Requirements:
   Optional:
     - kitty, or the terminal configured in Theme.menu.terminalCommand — needed
       for terminal applications; GUI applications and power actions work without it.
+    - hyprshutdown — closes apps before reboot or shutdown. The menu falls back to systemctl when absent.
 */
 import QtQuick
 import qs
@@ -71,10 +72,18 @@ PanelWindow { // qmllint disable uncreatable-type
     }
 
     readonly property var powerEntries: [
-        { name: "󰒲 AFK", label: "AFK", title: "Suspend", icon: "󰒲", accent: Theme.menu.suspendColor, command: ["systemctl", "suspend", "-i"] },
-        { name: " Reboot", label: "Reboot", title: "Reboot", icon: "", accent: Theme.menu.rebootColor, command: ["systemctl", "reboot", "-i"] },
-        { name: " Shutdown", label: "Shutdown", title: "Shutdown", icon: "", accent: Theme.menu.shutdownColor, command: ["systemctl", "poweroff", "-i"] }
+        { name: "󰒲 AFK", label: "AFK", title: "Suspend", icon: "󰒲", accent: Theme.menu.suspendColor, command: ["systemctl", "suspend"] },
+        { name: " Reboot", label: "Reboot", title: "Reboot", icon: "", accent: Theme.menu.rebootColor, command: shutdownCommand("reboot", "Rebooting...") },
+        { name: " Shutdown", label: "Shutdown", title: "Shutdown", icon: "", accent: Theme.menu.shutdownColor, command: shutdownCommand("poweroff", "Shutting down...") }
     ]
+
+    function shutdownCommand(action: string, label: string): var {
+        return [
+            "sh", "-c",
+            'if command -v hyprshutdown >/dev/null 2>&1; then exec hyprshutdown --top-label "$1" --post-cmd "$2"; fi; exec systemctl "$3" --no-wall',
+            "quickshell-power", label, "systemctl " + action + " --no-wall", action
+        ];
+    }
 
     function escapeHtml(text: string): string {
         return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
