@@ -36,13 +36,18 @@ Row {
             required property int modelData
             readonly property var workspace: Hyprland.workspaces.values.find(workspace => workspace.id === modelData)
             readonly property bool focused: workspace?.focused ?? false
+            readonly property bool active: workspace?.active ?? false
             readonly property bool urgent: workspace?.urgent ?? false
             readonly property bool occupied: (workspace?.toplevels.values.length ?? 0) > 0
 
             width: Theme.bar.workspaceSize
             height: Theme.bar.workspaceSize
             radius: Theme.bar.workspaceCornerRadius
-            color: focused ? Theme.bar.accent : pointer.containsMouse ? Theme.bar.workspaceDim : urgent ? Theme.bar.workspaceUrgent : "transparent"
+            color: focused ? Theme.bar.accent
+                   : pointer.containsMouse ? Theme.bar.workspaceDim
+                   : urgent ? Theme.bar.workspaceUrgent : "transparent"
+            border.color: Theme.bar.workspaceDim
+            border.width: active && !focused && !pointer.containsMouse && !urgent ? 1 : 0
 
             Text {
                 anchors.centerIn: parent
@@ -50,7 +55,6 @@ Row {
                 color: tag.focused ? Theme.bar.accent
                        : pointer.containsMouse ? Theme.bar.foreground
                        : tag.urgent ? Theme.bar.workspaceUrgent
-                       : tag.workspace?.active ? Theme.bar.surface
                        : tag.occupied ? Theme.bar.foreground : Theme.bar.workspaceDim
                 font.family: Theme.bar.fontFamily
                 font.pixelSize: Theme.bar.fontPixelSize
